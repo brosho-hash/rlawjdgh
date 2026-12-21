@@ -1,0 +1,127 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>19장 아날로그·혼성신호 IC — 반도체 기초 교재</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet"><style>
+:root{--red:#E2231A;--ink:#111;--g:#666;--line:#ddd}
+body{margin:0;background:#fff;color:var(--ink);font-family:'IBM Plex Sans KR','Malgun Gothic',sans-serif;font-size:16px;line-height:1.8}
+main{max-width:900px;margin:0 auto;padding:40px 28px 100px}
+h1,h2,.big{font-family:'Noto Serif KR',serif;font-weight:700}
+h1{font-size:34px;line-height:1.35;margin:6px 0 12px}
+h2{font-size:24px;margin:72px 0 4px;padding-top:16px;border-top:1px solid var(--ink)}
+h3{font-size:17px;margin:28px 0 4px}
+.tag{font-size:12.5px;color:var(--g);letter-spacing:.03em}
+.nav{display:flex;justify-content:space-between;font-size:13px;margin-bottom:22px}
+.lead{font-size:19px} .lead b{color:var(--red);font-weight:600}
+.kpis{display:flex;gap:48px;flex-wrap:wrap;margin:26px 0} .kpis .big{font-size:30px;line-height:1.2} .kpis small{display:block;color:var(--g);font-size:13px}
+.eq{font-family:'Cambria Math','Times New Roman',serif;font-size:21px;text-align:center;margin:20px 0 6px}
+.eqn{text-align:center;font-size:13px;color:var(--g);margin-bottom:14px}
+.fig{width:100%;height:auto;display:block;margin:10px 0 0}
+.ax{font-family:'IBM Plex Sans KR',sans-serif;font-size:12px;fill:#333}
+.ax2{font-size:13px;color:#333;text-align:center}
+.ft{font-weight:600;font-size:15px;margin-top:26px}
+.src{font-size:12px;color:var(--g);margin-top:4px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px} .two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.note{font-size:13.5px;color:#444;border-left:2px solid var(--red);padding-left:12px;margin:16px 0}
+table{border-collapse:collapse;font-size:14px;width:100%;margin-top:10px} th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top} th{border-bottom:1px solid var(--ink);font-weight:600}
+details{border-bottom:1px solid var(--line);padding:10px 0} summary{cursor:pointer;font-weight:500} details div{margin-top:6px;color:#333}
+.foot{font-size:12.5px;color:var(--g)} .foot li{margin:3px 0;word-break:break-all}
+a{color:var(--ink)}
+</style></head><body><main><div class="tag">반도체 기초 교재 · 회로 · 19장 · v1 · 2026-12-18 · <a href="index.html">노드맵</a></div><div class="nav"><a href="20261218_18장_아날로그기초_claude.html">← 18장 아날로그 회로 기초</a><a href="20261218_20장_컴퓨터구조_claude.html">20장 컴퓨터 구조와 메모리 계층 →</a></div>
+<h1>19장 아날로그·혼성신호 IC: 잡음 한계에서 ADC·PLL·SerDes까지</h1>
+<p class="lead">혼성신호(Mixed-Signal) IC는 아날로그 신호와 디지털 신호를 한 칩에서 바꾸고 맞추는 회로다. 이 장에서 남길 것은 <b>kT/C 잡음, SNR = 6.02N + 1.76dB, 미세화에 따라 줄어드는 g<sub>m</sub>r<sub>o</sub></b>다. HBM 인터페이스와 고속 입출력을 읽을 때 이 세 개념이 바탕이 된다.</p>
+<div class="kpis">
+ <div><div class="big">√(kT/C)</div><small>샘플링 용량이 정하는 잡음 하한<br>1pF에서 약 64µV</small></div>
+ <div><div class="big">6.02N + 1.76</div><small>N비트 ADC의 이상적 SNR(dB)<br>12비트 = 74dB</small></div>
+ <div><div class="big" style="color:var(--red)">f<sub>out</sub> = N·f<sub>ref</sub></div><small>PLL이 기준 클록을<br>정수배로 올리는 식</small></div>
+</div>
+<div class="tag">앞 장: <a href="20261218_18장_아날로그기초_claude.html">18장 아날로그 회로 기초</a> &nbsp;|&nbsp; 뒷 장: <a href="20261218_20장_컴퓨터구조_claude.html">20장 컴퓨터 구조와 메모리 계층</a></div>
+
+<h2>19-1 잡음: 저항과 용량이 만드는 하한</h2>
+<p>모든 저항에서는 전자의 열운동 때문에 전압이 흔들린다. 이를 열잡음(Thermal Noise)이라 한다. 저항 R이 만드는 잡음 전압의 제곱 평균은 4kTR·Δf다(k: 볼츠만 상수, T: 절대온도, Δf: 대역). 이 저항이 용량 C와 만나 RC 저역통과 필터를 이루면 R 값이 사라지고 총 잡음은 용량만의 함수가 된다.</p>
+<div class="eq">v<sub>n,rms</sub> = √(kT/C)</div>
+<div class="eqn">T = 300K에서 kT = 4.14 × 10<sup>−21</sup>J. R이 커져도 잡음 밀도는 커지지만 대역이 같은 비율로 줄어 상쇄된다</div>
+<p>예: C = 1pF이면 √(4.14×10<sup>−21</sup> / 10<sup>−12</sup>) = 64µV, C = 0.1pF이면 203µV, C = 10pF이면 20µV다. 잡음을 줄이는 방법은 용량을 키우는 것뿐이며 그만큼 면적과 구동 전력이 늘어난다. 이 하한은 ADC의 샘플링 용량(19-2)에서 그대로 나타난다.</p>
+<div class="ft">그림 19-1 용량이 작을수록 kT/C 잡음 상승</div><svg viewBox="0 0 520 300" class="fig"><defs><clipPath id="lc1"><rect x="56" y="30" width="454" height="230"/></clipPath></defs><line x1="56" y1="260" x2="510" y2="260" stroke="#111"/><line x1="56" y1="260" x2="56" y2="28" stroke="#111"/><text x="56.0" y="276" class="ax" text-anchor="middle">0</text><text x="144.8" y="276" class="ax" text-anchor="middle">1</text><text x="233.6" y="276" class="ax" text-anchor="middle">2</text><text x="322.4" y="276" class="ax" text-anchor="middle">3</text><text x="411.2" y="276" class="ax" text-anchor="middle">4</text><text x="500.0" y="276" class="ax" text-anchor="middle">5</text><text x="50" y="264.0" class="ax" text-anchor="end">0</text><text x="50" y="200.0" class="ax" text-anchor="end">200</text><text x="50" y="136.0" class="ax" text-anchor="end">400</text><text x="50" y="72.0" class="ax" text-anchor="end">600</text><text x="508" y="292" class="ax" text-anchor="end">샘플링 용량 C (pF)</text><text x="6" y="14" class="ax">잡음 전압 rms (µV)</text><polyline points="64.9,194.9 69.3,206.8 73.8,213.9 78.2,218.8 82.6,222.4 87.1,225.2 91.5,227.4 96.0,229.3 100.4,230.9 104.8,232.2 109.3,233.4 113.7,234.5 118.2,235.4 122.6,236.2 127.0,237.0 131.5,237.7 135.9,238.3 140.4,238.9 144.8,239.4 149.2,239.9 153.7,240.4 158.1,240.8 162.6,241.2 167.0,241.6 171.4,241.9 175.9,242.3 180.3,242.6 184.8,242.9 189.2,243.2 193.6,243.5 198.1,243.7 202.5,244.0 207.0,244.2 211.4,244.4 215.8,244.6 220.3,244.9 224.7,245.1 229.2,245.3 233.6,245.4 238.0,245.6 242.5,245.8 246.9,246.0 251.4,246.1 255.8,246.3 260.2,246.4 264.7,246.6 269.1,246.7 273.6,246.8 278.0,247.0 282.4,247.1 286.9,247.2 291.3,247.3 295.8,247.5 300.2,247.6 304.6,247.7 309.1,247.8 313.5,247.9 318.0,248.0 322.4,248.1 326.8,248.2 331.3,248.3 335.7,248.4 340.2,248.5 344.6,248.6 349.0,248.7 353.5,248.7 357.9,248.8 362.4,248.9 366.8,249.0 371.2,249.1 375.7,249.1 380.1,249.2 384.6,249.3 389.0,249.4 393.4,249.4 397.9,249.5 402.3,249.6 406.8,249.6 411.2,249.7 415.6,249.8 420.1,249.8 424.5,249.9 429.0,250.0 433.4,250.0 437.8,250.1 442.3,250.1 446.7,250.2 451.2,250.2 455.6,250.3 460.0,250.3 464.5,250.4 468.9,250.4 473.4,250.5 477.8,250.6 482.2,250.6 486.7,250.6 491.1,250.7 495.6,250.7 500.0,250.8" fill="none" stroke="#E2231A" stroke-width="1.7" clip-path="url(#lc1)"/><text x="498.0" y="244.8" class="ax" text-anchor="end" fill="#E2231A">√(kT/C)</text></svg><div class="src">자료: 자체 추정(T=300K 계산값)</div>
+
+<h2>19-2 샘플링과 양자화: SNR 공식의 유도</h2>
+<p>ADC는 두 단계로 신호를 바꾼다. 샘플링(Sampling)은 일정 간격 1/f<sub>s</sub>으로 전압을 읽는 것이고, 신호 대역폭 f<sub>B</sub>의 두 배보다 빠르게 읽어야(f<sub>s</sub> ≥ 2f<sub>B</sub>, 나이퀴스트 조건) 원신호를 복원한다. 양자화(Quantization)는 읽은 전압을 2<sup>N</sup>개 계단 중 가장 가까운 값으로 바꾸는 것이다.</p>
+<p>입력 범위가 V<sub>FS</sub>(만점 폭)이면 계단 하나(LSB)는 Δ = V<sub>FS</sub>/2<sup>N</sup>이다. 오차는 ±Δ/2에서 고르게 분포하므로 오차 전압의 제곱 평균은 Δ²/12다. 만점 폭의 정현파 신호의 제곱 평균은 (V<sub>FS</sub>/2)²/2 = V<sub>FS</sub>²/8이다.</p>
+<div class="eq">SNR = (V<sub>FS</sub>²/8) / (Δ²/12) = (3/2)·2<sup>2N</sup> → 10log<sub>10</sub>(1.5) + 20N·log<sub>10</sub>2 = 6.02N + 1.76 dB</div>
+<div class="eqn">비트 하나가 늘 때마다 SNR이 6dB(신호 전압 2배)씩 오른다</div>
+<p>측정한 SNR에서 거꾸로 유효 비트 수(ENOB)를 구한다. 측정 SNR이 62dB이면 (62 − 1.76)/6.02 = 10.0비트다. 설계 사양이 12비트라도 잡음과 왜곡 때문에 유효 비트는 이보다 낮게 나오며, 제품 비교는 ENOB로 한다.</p>
+<div class="ft">그림 19-2 비트 하나당 SNR 6dB 상승</div><svg viewBox="0 0 520 300" class="fig"><defs><clipPath id="lc2"><rect x="56" y="30" width="454" height="230"/></clipPath></defs><line x1="56" y1="260" x2="510" y2="260" stroke="#111"/><line x1="56" y1="260" x2="56" y2="28" stroke="#111"/><text x="56.0" y="276" class="ax" text-anchor="middle">4</text><text x="130.0" y="276" class="ax" text-anchor="middle">6</text><text x="204.0" y="276" class="ax" text-anchor="middle">8</text><text x="278.0" y="276" class="ax" text-anchor="middle">10</text><text x="352.0" y="276" class="ax" text-anchor="middle">12</text><text x="426.0" y="276" class="ax" text-anchor="middle">14</text><text x="500.0" y="276" class="ax" text-anchor="middle">16</text><text x="50" y="264.0" class="ax" text-anchor="end">20</text><text x="50" y="208.0" class="ax" text-anchor="end">40</text><text x="50" y="152.0" class="ax" text-anchor="end">60</text><text x="50" y="96.0" class="ax" text-anchor="end">80</text><text x="50" y="40.0" class="ax" text-anchor="end">100</text><text x="508" y="292" class="ax" text-anchor="end">ADC 비트 수 N</text><text x="6" y="14" class="ax">이상적 SNR (dB)</text><polyline points="56.0,243.6 93.0,226.8 130.0,209.9 167.0,193.1 204.0,176.2 241.0,159.4 278.0,142.5 315.0,125.7 352.0,108.8 389.0,91.9 426.0,75.1 463.0,58.2 500.0,41.4" fill="none" stroke="#E2231A" stroke-width="1.7" clip-path="url(#lc2)"/><text x="498.0" y="42.0" class="ax" text-anchor="end" fill="#E2231A">SNR = 6.02N + 1.76</text></svg><div class="src">자료: Razavi(2017), 자체 추정(식 계산값)</div>
+
+<h2>19-3 숫자로 확인: 12비트 ADC의 샘플링 용량</h2>
+<table><thead><tr><th>항목</th><th>계산</th><th>결과</th></tr></thead><tbody>
+<tr><td>만점 폭 1V, 12비트 LSB</td><td>1 / 4096</td><td>244µV</td></tr>
+<tr><td>양자화 잡음 rms</td><td>244µV / √12</td><td>70.5µV</td></tr>
+<tr><td>만점 정현파 rms</td><td>0.5V / √2</td><td>0.354V</td></tr>
+<tr><td>이상적 SNR</td><td>6.02 × 12 + 1.76</td><td>74.0dB</td></tr>
+<tr><td>kT/C 잡음이 양자화 잡음과 같아지는 C</td><td>4.14×10<sup>−21</sup> / (70.5µV)²</td><td>0.83pF</td></tr>
+<tr><td>kT/C 잡음 전력을 양자화 잡음의 1/4로 줄이는 C</td><td>0.83pF × 4</td><td>3.3pF</td></tr>
+<tr><td>해상도를 1비트 올리려면</td><td>잡음 전력 1/4</td><td>용량 4배</td></tr>
+</tbody></table>
+<div class="src">자료: 자체 추정(예시값)</div>
+<p>마지막 줄이 고해상도 ADC의 비용 구조다. kT/C가 지배하는 구간에서 1비트 증가는 샘플링 용량 4배, 이를 구동하는 전력도 4배에 가깝다. 고해상도 ADC의 전력이 해상도에 따라 가파르게 느는 이유다.</p>
+
+<h2>19-4 ADC 구조: SAR, 파이프라인, ΔΣ</h2>
+<p>축차 비교형(SAR, Successive Approximation Register) ADC는 이진 탐색으로 입력을 찾는다. DAC가 만든 기준 전압을 입력과 비교기로 비교해 최상위 비트부터 한 비트씩 확정하므로 N비트에 N번 비교한다. 회로가 비교기·DAC·로직으로 단순해 저전력 중속 용도에 쓴다.</p>
+<p>파이프라인(Pipeline) ADC는 여러 단이 각각 몇 비트씩 변환하고 나머지 오차(잔차)를 증폭해 다음 단으로 넘긴다. 단마다 동시에 다른 샘플을 처리하므로 처리량이 높다. 대신 잔차 증폭기에 18장의 고이득 증폭기가 필요하다.</p>
+<p>델타-시그마(ΔΣ) ADC는 신호를 필요한 속도보다 훨씬 빠르게 1비트 정도의 거친 양자화기로 읽고, 귀환으로 양자화 잡음을 신호 대역 밖으로 밀어낸다(잡음 성형, Noise Shaping). 단순 오버샘플링은 표본화 속도를 2배로 할 때 SNR이 약 3dB 늘지만, L차 ΔΣ는 약 (6L+3)dB 늘어난다. 2차(L=2), 오버샘플링 비율(OSR) 64이면 2배 6번이므로 이론상 약 90dB 향상이다. 정밀도는 높지만 신호 대역폭이 f<sub>s</sub>/(2·OSR)로 좁다.</p>
+<div class="ft">그림 19-3 SAR ADC: DAC 추정값과 입력을 비교해 최상위 비트부터 확정</div><svg viewBox="0 0 540 190" class="fig"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#888"/></marker></defs>
+<text x="6" y="56" class="ax">V_in</text><line x1="34" y1="52" x2="60" y2="52" stroke="#888" marker-end="url(#ah)"/><rect x="60" y="34" width="90" height="38" fill="#fff" stroke="#111"/><text x="105.0" y="58.0" class="ax" text-anchor="middle" fill="#111">샘플·홀드</text><line x1="150" y1="52" x2="190" y2="52" stroke="#888" marker-end="url(#ah)"/><rect x="190" y="34" width="90" height="38" fill="#fff" stroke="#E2231A"/><text x="235.0" y="58.0" class="ax" text-anchor="middle" fill="#E2231A">비교기</text><line x1="280" y1="52" x2="320" y2="52" stroke="#888" marker-end="url(#ah)"/><rect x="320" y="34" width="110" height="38" fill="#fff" stroke="#111"/><text x="375.0" y="58.0" class="ax" text-anchor="middle" fill="#111">SAR 로직</text><line x1="430" y1="52" x2="470" y2="52" stroke="#888" marker-end="url(#ah)"/><text x="472" y="56" class="ax">N비트 출력</text>
+<line x1="375" y1="72" x2="375" y2="130" stroke="#888"/><rect x="320" y="130" width="110" height="38" fill="#fff" stroke="#111"/><text x="375.0" y="154.0" class="ax" text-anchor="middle" fill="#111">DAC</text><line x1="320" y1="148" x2="110" y2="148" stroke="#888"/><line x1="110" y1="148" x2="110" y2="86" stroke="#888"/><line x1="110" y1="86" x2="196" y2="86" stroke="#888" marker-end="url(#ah)"/>
+<text x="130" y="170" class="ax">DAC가 만든 추정 전압을 입력과 비교, 최상위 비트부터 N번 확정</text></svg><div class="src">자료: Razavi(2017), 자체 작성</div>
+<table><thead><tr><th>구조</th><th>강점</th><th>대가</th></tr></thead><tbody>
+<tr><td>SAR</td><td>단순·저전력</td><td>N번 연속 비교로 속도 한계</td></tr>
+<tr><td>파이프라인</td><td>높은 처리량</td><td>잔차 증폭기 전력·이득 요구</td></tr>
+<tr><td>ΔΣ</td><td>높은 해상도</td><td>신호 대역폭이 좁음</td></tr>
+</tbody></table>
+<div class="src">자료: Razavi(2017)</div>
+
+<h2>19-5 DAC와 PLL: 디지털 값을 전압으로, 기준 클록을 고속 클록으로</h2>
+<p>DAC(Digital-to-Analog Converter)는 N비트 디지털 값을 전압이나 전류로 바꾼다. 전류원을 비트 가중으로 켜는 전류 구동(Current-Steering)형이 고속 용도에 쓰이며, 정확도는 18-5의 전류거울처럼 소자 정합(Matching)이 정한다. 소자를 크게 만들수록 정합이 좋아지므로 해상도가 높을수록 면적이 커진다.</p>
+<p>위상고정루프(PLL, Phase-Locked Loop)는 낮은 주파수의 안정된 기준 클록 f<sub>ref</sub>에서 정수배 높은 클록을 만든다. 위상검출기가 기준과 분주된 출력의 위상 차를 읽고, 전하펌프와 루프 필터가 이를 제어 전압으로 바꿔 전압제어발진기(VCO)의 주파수를 조절한다. 분주비 N일 때 정상 상태에서 f<sub>out</sub> = N·f<sub>ref</sub>다. f<sub>ref</sub> = 100MHz, N = 25이면 2.5GHz다. 칩 안의 CPU 클록, 메모리 인터페이스 클록, SerDes 기준 클록이 모두 이 구조에서 나온다. 출력 클록의 떨림(Jitter)은 19-6에서 데이터 오류율을 정한다.</p>
+<div class="ft">그림 19-4 PLL: 분주기 귀환으로 기준 클록의 N배 생성</div><svg viewBox="0 0 520 190" class="fig"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#888"/></marker></defs>
+<text x="6" y="56" class="ax">f_ref</text><line x1="40" y1="52" x2="60" y2="52" stroke="#888" marker-end="url(#ah)"/><rect x="60" y="34" width="86" height="38" fill="#fff" stroke="#111"/><text x="103.0" y="58.0" class="ax" text-anchor="middle" fill="#111">위상검출기</text><line x1="146" y1="52" x2="176" y2="52" stroke="#888" marker-end="url(#ah)"/><rect x="176" y="34" width="100" height="38" fill="#fff" stroke="#111"/><text x="226.0" y="58.0" class="ax" text-anchor="middle" fill="#111">전하펌프·필터</text><line x1="276" y1="52" x2="306" y2="52" stroke="#888" marker-end="url(#ah)"/><rect x="306" y="34" width="70" height="38" fill="#fff" stroke="#E2231A"/><text x="341.0" y="58.0" class="ax" text-anchor="middle" fill="#E2231A">VCO</text><line x1="376" y1="52" x2="430" y2="52" stroke="#888" marker-end="url(#ah)"/><text x="434" y="56" class="ax">f_out = N·f_ref</text>
+<line x1="400" y1="52" x2="400" y2="130" stroke="#888"/><line x1="400" y1="130" x2="300" y2="130" stroke="#888"/><rect x="220" y="112" width="80" height="36" fill="#fff" stroke="#111"/><text x="260.0" y="135.0" class="ax" text-anchor="middle" fill="#111">분주기 ÷N</text><line x1="220" y1="130" x2="103" y2="130" stroke="#888"/><line x1="103" y1="130" x2="103" y2="72" stroke="#888" marker-end="url(#ah)"/>
+<text x="6" y="178" class="ax">예: f_ref = 100MHz, N = 25 → f_out = 2.5GHz</text></svg><div class="src">자료: Razavi(2017), 자체 작성(예시값)</div>
+
+<h2>19-6 SerDes와 고속 입출력</h2>
+<p>SerDes(Serializer/Deserializer)는 병렬 데이터를 1개 신호선으로 직렬화해 보내고 받는 쪽에서 다시 병렬로 되돌린다. 신호선 수를 줄이고 핀당 속도를 올리는 방식이다. 송신단은 직렬화기와 드라이버로, 수신단은 등화기(Equalizer)·클록 데이터 복원(CDR, Clock and Data Recovery)·역직렬화기로 이뤄진다.</p>
+<p>고속에서 기판 배선과 패키지는 고주파 성분을 더 많이 깎아 신호가 번진다(채널 손실). 수신단 등화기는 이 손실을 역으로 보정하고, CDR은 클록을 따로 보내지 않고 데이터 전이에서 위상을 복원한다. 이 블록 안에는 19-5의 PLL, 18장의 차동 증폭기와 이득단이 모두 들어간다. 속도가 올라갈수록 비트 하나의 시간이 짧아져 지터 허용치가 작아지므로 고속 인터페이스는 아날로그 설계 난도가 높은 영역으로 꼽힌다.</p>
+<div class="ft">그림 19-5 SerDes: 직렬 전송 후 수신단에서 클록과 데이터를 함께 복원</div><svg viewBox="0 0 520 210" class="fig"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#888"/></marker></defs>
+<text x="6" y="22" class="ax" fill="#E2231A">송신(TX)</text>
+<rect x="10" y="32" width="100" height="38" fill="#fff" stroke="#111"/><text x="60.0" y="56.0" class="ax" text-anchor="middle" fill="#111">병렬 데이터</text><line x1="110" y1="51" x2="130" y2="51" stroke="#888" marker-end="url(#ah)"/><rect x="130" y="32" width="90" height="38" fill="#fff" stroke="#111"/><text x="175.0" y="56.0" class="ax" text-anchor="middle" fill="#111">직렬화기</text><line x1="220" y1="51" x2="240" y2="51" stroke="#888" marker-end="url(#ah)"/><rect x="240" y="32" width="90" height="38" fill="#fff" stroke="#111"/><text x="285.0" y="56.0" class="ax" text-anchor="middle" fill="#111">드라이버</text>
+<line x1="330" y1="51" x2="360" y2="51" stroke="#111"/><text x="338" y="44" class="ax" fill="#E2231A">채널</text><text x="334" y="68" class="ax">(PCB·패키지)</text>
+<text x="6" y="116" class="ax" fill="#E2231A">수신(RX)</text>
+<rect x="10" y="126" width="90" height="38" fill="#fff" stroke="#111"/><text x="55.0" y="150.0" class="ax" text-anchor="middle" fill="#111">등화기</text><line x1="100" y1="145" x2="120" y2="145" stroke="#888" marker-end="url(#ah)"/><rect x="120" y="126" width="80" height="38" fill="#fff" stroke="#E2231A"/><text x="160.0" y="150.0" class="ax" text-anchor="middle" fill="#E2231A">CDR</text><line x1="200" y1="145" x2="220" y2="145" stroke="#888" marker-end="url(#ah)"/><rect x="220" y="126" width="100" height="38" fill="#fff" stroke="#111"/><text x="270.0" y="150.0" class="ax" text-anchor="middle" fill="#111">역직렬화기</text><line x1="320" y1="145" x2="340" y2="145" stroke="#888" marker-end="url(#ah)"/><text x="344" y="150" class="ax">병렬 데이터</text>
+<line x1="360" y1="51" x2="390" y2="51" stroke="#111"/><line x1="390" y1="51" x2="390" y2="105" stroke="#888"/><line x1="390" y1="105" x2="55" y2="105" stroke="#888"/><line x1="55" y1="105" x2="55" y2="126" stroke="#888" marker-end="url(#ah)"/>
+<text x="6" y="196" class="ax">클록은 따로 보내지 않고 CDR이 데이터 전이에서 복원</text></svg><div class="src">자료: 자체 작성</div>
+
+<h2>19-7 아날로그 스케일링의 어려움</h2>
+<p>디지털은 L을 줄이면 속도·면적·전력이 함께 좋아진다. 아날로그는 반대 방향의 항이 있다. 18-2에서 g<sub>m</sub>r<sub>o</sub> = 2/(λV<sub>ov</sub>)였고, 채널 길이 변조 계수 λ는 대략 1/L에 비례해 커진다. V<sub>ov</sub> = 0.2V로 두면 λ = 0.05/V인 기준 길이에서 g<sub>m</sub>r<sub>o</sub> = 200이지만, L을 절반으로 줄이면 100, 4분의 1로 줄이면 50이다.</p>
+<p>전원 전압도 같이 내려가기 때문에 캐스코드처럼 소자를 쌓을 전압 여유가 줄고, 신호 스윙이 작아져 같은 SNR을 얻기 어려워진다. kT/C 잡음은 노드와 무관하게 용량이 정하므로 미세화로 줄지 않는다. 이 때문에 ADC·PLL·SerDes 같은 아날로그 블록은 면적 이득이 작고 설계 비용이 큰 편이다. 설계자는 증폭기 없이 비교기와 스위치로 구성하는 구조(SAR 등)와 디지털 보정으로 아날로그의 약점을 메운다.</p>
+<div class="ft">그림 19-6 채널 길이가 줄수록 단일 트랜지스터 이득 g_m·r_o 감소</div><svg viewBox="0 0 520 300" class="fig"><defs><clipPath id="lc3"><rect x="56" y="30" width="454" height="230"/></clipPath></defs><line x1="56" y1="260" x2="510" y2="260" stroke="#111"/><line x1="56" y1="260" x2="56" y2="28" stroke="#111"/><text x="56.0" y="276" class="ax" text-anchor="middle">0</text><text x="167.0" y="276" class="ax" text-anchor="middle">0.25</text><text x="278.0" y="276" class="ax" text-anchor="middle">0.5</text><text x="389.0" y="276" class="ax" text-anchor="middle">0.75</text><text x="500.0" y="276" class="ax" text-anchor="middle">1</text><text x="50" y="264.0" class="ax" text-anchor="end">0</text><text x="50" y="208.0" class="ax" text-anchor="end">50</text><text x="50" y="152.0" class="ax" text-anchor="end">100</text><text x="50" y="96.0" class="ax" text-anchor="end">150</text><text x="50" y="40.0" class="ax" text-anchor="end">200</text><text x="508" y="292" class="ax" text-anchor="end">채널 길이 L (기준 L₀=1)</text><text x="6" y="14" class="ax">g_m·r_o (배)</text><polyline points="144.8,215.2 153.7,210.7 162.6,206.2 171.4,201.8 180.3,197.3 189.2,192.8 198.1,188.3 207.0,183.8 215.8,179.4 224.7,174.9 233.6,170.4 242.5,165.9 251.4,161.4 260.2,157.0 269.1,152.5 278.0,148.0 286.9,143.5 295.8,139.0 304.6,134.6 313.5,130.1 322.4,125.6 331.3,121.1 340.2,116.6 349.0,112.2 357.9,107.7 366.8,103.2 375.7,98.7 384.6,94.2 393.4,89.8 402.3,85.3 411.2,80.8 420.1,76.3 429.0,71.8 437.8,67.4 446.7,62.9 455.6,58.4 464.5,53.9 473.4,49.4 482.2,45.0 491.1,40.5 500.0,36.0" fill="none" stroke="#E2231A" stroke-width="1.7" clip-path="url(#lc3)"/><text x="498.0" y="42.0" class="ax" text-anchor="end" fill="#E2231A">g_m·r_o</text></svg><div class="src">자료: 자체 추정(V_ov=0.2V, λ∝1/L 예시값)</div>
+
+<h2>19-8 산업 연결: HBM 인터페이스와 인터페이스 IP</h2>
+<p>HBM(High Bandwidth Memory)은 DRAM 여러 층을 TSV로 쌓고 GPU와 2048비트 폭으로 연결한다. GPU 쪽에는 이 인터페이스를 구동하는 PHY가 있고, 그 속은 이 장에서 본 PLL·고속 드라이버·등화로 구성된다. Synopsys는 HBM4 PHY를 GDSII로 제공하며 2048비트 인터페이스로 핀당 최대 12Gbps를 지원한다고 제품 문서에 기재했다. 핀당 12Gbps × 2048핀 ÷ 8 = 3,072GB/s가 이 사양의 최대 대역폭이다. 설계사(고객)는 PHY를 직접 만들지 않고 인터페이스 IP 업체의 검증된 블록을 사서 쓰기도 한다. 같은 제품 문서는 메모리 컨트롤러를 베이스 다이로 옮기는 맞춤형 HBM4 컨트롤러 변형도 소개한다.</p>
+<p>HBM 베이스 다이(Base Die)는 적층 DRAM 맨 아래에서 외부와 신호를 주고받는 로직 다이다. SK하이닉스는 2024년 4월 19일 TSMC와 HBM4 개발·첨단 패키징 협력 MOU를 발표했다. HBM3E까지 자체 공정으로 만들던 베이스 다이를 HBM4부터 선단 로직 공정으로 만들기 위한 협력이다. 메모리 업체의 제품 일부가 파운드리 공정을 쓰기 시작했다는 점이 투자 관점의 변화다. 파운드리 수주, 패키징(CoWoS), 베이스 다이 설계 역량이 HBM 경쟁 요소에 추가된다.</p>
+
+<h2>19-9 재무 연결: 아날로그 블록이 원가와 R&amp;D에 닿는 곳</h2>
+<p>혼성신호 블록은 면적이 줄지 않고 정합과 잡음을 위해 소자가 커야 하므로, 칩 안에서 미세화의 이득이 작은 부분이다. 선단 공정에서는 웨이퍼 원가가 올라(9장) 같은 아날로그 면적이 더 비싸진다. SoC 설계사가 고속 PHY를 외부 IP로 사거나 아날로그를 별도 칩렛(Chiplet)으로 분리하려는 동기가 여기에 있다. 설계 비용은 매출 대비 R&amp;D로, IP 라이선스는 로열티 비용으로 반영된다. 이 연결은 26장(칩당 원가)에서 숫자로 이어진다.</p>
+
+<h2>19-10 확인 문제</h2>
+<details><summary>Q1. C = 4pF 샘플링 용량의 kT/C 잡음(300K)은?</summary><div>√(4.14×10<sup>−21</sup>/4×10<sup>−12</sup>) = 32µV. 1pF의 64µV에서 용량이 4배이면 잡음은 절반이다.</div></details>
+<details><summary>Q2. 14비트 ADC의 이상적 SNR은? 측정 SNR이 68dB이면 ENOB는?</summary><div>6.02 × 14 + 1.76 = 86.0dB. ENOB = (68 − 1.76)/6.02 = 11.0비트.</div></details>
+<details><summary>Q3. 신호 대역폭 20MHz를 ΔΣ ADC로 변환할 때 OSR이 16이면 필요한 샘플링 속도는?</summary><div>대역폭 = f<sub>s</sub>/(2·OSR)이므로 f<sub>s</sub> = 2 × 16 × 20MHz = 640MHz.</div></details>
+<details><summary>Q4. PLL의 f<sub>ref</sub> = 50MHz, 출력 4GHz이면 분주비 N은?</summary><div>N = 4,000 / 50 = 80.</div></details>
+<details><summary>Q5. L을 반으로 줄이면 g<sub>m</sub>r<sub>o</sub>는 어떻게 변하며, 설계자는 어떻게 대응하나?</summary><div>λ ∝ 1/L이므로 g<sub>m</sub>r<sub>o</sub>가 약 절반이 된다. 고이득 증폭기에 의존하지 않는 구조(SAR 등), 캐스코드·귀환, 디지털 보정으로 대응한다.</div></details>
+
+<h2>근거</h2>
+<ol class="foot">
+<li>B. Razavi, Design of Analog CMOS Integrated Circuits 2e, McGraw-Hill(2017), 7·13·15~16장(잡음, PLL 등 해당 장)</li>
+<li>서울대 M2608.001800 아날로그 집적회로, 430.535B 아날로그집적회로(대학원)</li>
+<li>Synopsys HBM4 PHY IP 제품 문서(핀당 12Gbps, 2048비트): https://www.synopsys.com/designware-ip/interface-ip/hbm/hbm4-phy.html</li>
+<li>Synopsys HBM4/4E Controller IP 제품 문서: https://www.synopsys.com/designware-ip/interface-ip/hbm/hbm4-controller.html</li>
+<li>SK하이닉스–TSMC HBM4 협력 MOU(2024-04-19) 보도: https://technode.global/prnasia/sk-hynix-partners-with-tsmc-to-strengthen-hbm-technological-leadership/ , https://datacenterdynamics.com/en/news/tsmc-signs-mou-with-sk-hynix-for-hmb4-production-posts-q1-2024-financial-results</li>
+<li>조회일 2026-12-18. 그래프·표의 숫자는 교재식에 예시값을 넣은 계산이며 특정 제품의 측정값이 아니다(HBM4 PHY 사양은 Synopsys 문서의 값). 빌더: tools/semi_book/c19.py</li>
+</ol>
+<div style="margin-top:60px"><div class="nav"><a href="20261218_18장_아날로그기초_claude.html">← 18장 아날로그 회로 기초</a><a href="20261218_20장_컴퓨터구조_claude.html">20장 컴퓨터 구조와 메모리 계층 →</a></div></div></main></body></html>

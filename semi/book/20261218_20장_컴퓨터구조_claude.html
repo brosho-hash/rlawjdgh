@@ -1,0 +1,109 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>20장 컴퓨터 구조와 메모리 계층 — 반도체 기초 교재</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet"><style>
+:root{--red:#E2231A;--ink:#111;--g:#666;--line:#ddd}
+body{margin:0;background:#fff;color:var(--ink);font-family:'IBM Plex Sans KR','Malgun Gothic',sans-serif;font-size:16px;line-height:1.8}
+main{max-width:900px;margin:0 auto;padding:40px 28px 100px}
+h1,h2,.big{font-family:'Noto Serif KR',serif;font-weight:700}
+h1{font-size:34px;line-height:1.35;margin:6px 0 12px}
+h2{font-size:24px;margin:72px 0 4px;padding-top:16px;border-top:1px solid var(--ink)}
+h3{font-size:17px;margin:28px 0 4px}
+.tag{font-size:12.5px;color:var(--g);letter-spacing:.03em}
+.nav{display:flex;justify-content:space-between;font-size:13px;margin-bottom:22px}
+.lead{font-size:19px} .lead b{color:var(--red);font-weight:600}
+.kpis{display:flex;gap:48px;flex-wrap:wrap;margin:26px 0} .kpis .big{font-size:30px;line-height:1.2} .kpis small{display:block;color:var(--g);font-size:13px}
+.eq{font-family:'Cambria Math','Times New Roman',serif;font-size:21px;text-align:center;margin:20px 0 6px}
+.eqn{text-align:center;font-size:13px;color:var(--g);margin-bottom:14px}
+.fig{width:100%;height:auto;display:block;margin:10px 0 0}
+.ax{font-family:'IBM Plex Sans KR',sans-serif;font-size:12px;fill:#333}
+.ax2{font-size:13px;color:#333;text-align:center}
+.ft{font-weight:600;font-size:15px;margin-top:26px}
+.src{font-size:12px;color:var(--g);margin-top:4px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px} .two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.note{font-size:13.5px;color:#444;border-left:2px solid var(--red);padding-left:12px;margin:16px 0}
+table{border-collapse:collapse;font-size:14px;width:100%;margin-top:10px} th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top} th{border-bottom:1px solid var(--ink);font-weight:600}
+details{border-bottom:1px solid var(--line);padding:10px 0} summary{cursor:pointer;font-weight:500} details div{margin-top:6px;color:#333}
+.foot{font-size:12.5px;color:var(--g)} .foot li{margin:3px 0;word-break:break-all}
+a{color:var(--ink)}
+</style></head><body><main><div class="tag">반도체 기초 교재 · 시스템·메모리·패키징 · 20장 · v1 · 2026-12-18 · <a href="index.html">노드맵</a></div><div class="nav"><a href="20261218_19장_혼성신호IC_claude.html">← 19장 아날로그·혼성신호 IC</a><a href="20261218_21장_AI반도체_claude.html">21장 AI 반도체와 설계 생태계 →</a></div>
+<h1>20장 컴퓨터 구조와 메모리 계층: 계산은 빨라졌고 병목은 데이터 이동으로 이동</h1>
+<p class="lead">CPU와 GPU가 일하는 방식과 메모리가 층층이 쌓인 이유를 한 장으로 정리한다. 이 장에서 남길 것은 <b>CPU 성능식, 캐시와 평균 접근 시간, 루프라인(Roofline)</b>이다. AI 서버가 DRAM·HBM 수요를 키우는 이유가 모두 이 세 가지에서 나온다.</p>
+<div class="kpis">
+ <div><div class="big">시간 = IC × CPI × T</div><small>CPU 성능식<br>명령 수 × 명령당 클록 × 클록 주기</small></div>
+ <div><div class="big">min(P<sub>peak</sub>, BW × I)</div><small>루프라인<br>I = 연산 집약도(FLOP/Byte)</small></div>
+ <div><div class="big" style="color:var(--red)">DRAM ≈ 80ns</div><small>레지스터 대비 수백 배 느린 접근<br>(예시값, 자체 추정)</small></div>
+</div>
+<div class="tag">앞 장: <a href="20261218_16장_CMOS게이트_claude.html">16장 디지털 논리와 CMOS 게이트</a> &nbsp;|&nbsp; 뒷 장: <a href="20261218_21장_AI반도체_claude.html">21장 AI 반도체와 설계 생태계</a>, 22장 DRAM, 24장 HBM·패키징</div>
+
+<h2>20-1 폰 노이만 구조: 프로그램도 메모리에 있다</h2>
+<p>현대 컴퓨터는 명령어와 데이터를 같은 메모리에 저장하고, CPU가 명령어를 하나씩 읽어(Fetch) 해석(Decode)하고 실행(Execute)하는 폰 노이만 구조(von Neumann Architecture)를 따른다. 16장의 논리 게이트를 쌓아 레지스터, 연산장치(ALU), 제어장치를 만들고, 그 바깥에 메모리와 입출력을 둔다.</p>
+<p>이 구조에서 CPU와 메모리 사이의 통로가 하나이기 때문에 연산 속도가 아무리 빨라도 데이터를 가져오는 속도가 상한이 된다. 뒤에서 다루는 메모리 벽(Memory Wall)이 이 구조에서 나온다.</p>
+<div class="ft">그림 20-1 폰 노이만 구조: CPU와 메모리가 버스 하나로 연결</div><svg viewBox="0 0 520 190" class="fig"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#888"/></marker></defs><rect x="20" y="30" width="150" height="38" fill="#fff" stroke="#111"/><text x="95.0" y="54.0" class="ax" text-anchor="middle" fill="#111">CPU: 제어장치 + 연산장치</text><rect x="20" y="100" width="150" height="38" fill="#fff" stroke="#111"/><text x="95.0" y="124.0" class="ax" text-anchor="middle" fill="#111">레지스터·캐시</text><rect x="300" y="30" width="200" height="38" fill="#fff" stroke="#E2231A"/><text x="400.0" y="54.0" class="ax" text-anchor="middle" fill="#E2231A">메모리: 명령어 + 데이터</text><rect x="300" y="100" width="200" height="38" fill="#fff" stroke="#111"/><text x="400.0" y="124.0" class="ax" text-anchor="middle" fill="#111">입출력(스토리지·네트워크)</text><line x1="170" y1="49" x2="298" y2="49" stroke="#888" marker-end="url(#ah)"/><line x1="298" y1="59" x2="170" y2="59" stroke="#888" marker-end="url(#ah)"/><line x1="95" y1="68" x2="95" y2="98" stroke="#888" marker-end="url(#ah)"/><line x1="400" y1="68" x2="400" y2="98" stroke="#888" marker-end="url(#ah)"/><text x="234" y="42" class="ax" text-anchor="middle" fill="#E2231A">버스</text><text x="20" y="170" class="ax">프로그램도 데이터와 같은 메모리에 저장: CPU는 읽고(fetch) 해석하고(decode) 실행(execute)</text></svg><div class="src">자료: Patterson·Hennessy(2020), 자체 작성</div>
+
+<h2>20-2 명령어 집합 구조: 소프트웨어와 하드웨어의 계약</h2>
+<p>명령어 집합 구조(Instruction Set Architecture, ISA)는 프로그램이 쓸 수 있는 명령어와 레지스터를 정한 약속이다. 같은 ISA를 따르면 소프트웨어가 어떤 회사의 칩에서도 돈다. PC·서버는 x86이 오랫동안 주류였고, 스마트폰은 Arm 기반이 주류이며, RISC-V는 사양이 공개되어 누구나 구현할 수 있는 개방형 ISA다. 교재 Patterson·Hennessy 2판도 RISC-V를 기준으로 쓴다.</p>
+<p>ISA가 같아도 내부 구현(마이크로아키텍처)은 회사마다 다르다. 칩 설계 회사가 ISA 사용권(Arm) 또는 설계 자산(IP)을 사 와서 자기 칩을 만드는 분업은 21장에서 이어진다.</p>
+
+<h2>20-3 성능식과 파이프라인</h2>
+<p>프로그램 한 개의 실행 시간은 세 요소의 곱이다. 컴파일러와 ISA는 명령 수(IC)를, 마이크로아키텍처는 명령당 평균 클록 수(CPI)를, 공정과 회로는 클록 주기(T)를 건드린다.</p>
+<div class="eq">CPU 시간 = IC × CPI × T = IC × CPI / f<sub>clk</sub></div>
+<div class="eqn">IC: 명령 수(Instruction Count), CPI: 명령당 클록(Cycles Per Instruction), f<sub>clk</sub>: 클록 주파수</div>
+<p>예를 들어 IC = 10억, CPI = 1.5, 클록 3GHz면 시간은 10<sup>9</sup> × 1.5 / (3×10<sup>9</sup>) = 0.5초다. 같은 프로그램에서 캐시를 개선해 CPI를 1.2로 낮추면 0.4초가 된다. 클록 주파수를 올리지 않고도 20% 빨라진다.</p>
+<p>CPI를 1에 가깝게 만드는 핵심 기법이 파이프라이닝(Pipelining)이다. 명령 하나를 인출·해독·실행·메모리 접근·쓰기 다섯 단계로 나누고, 앞 명령이 다음 단계로 넘어가는 즉시 새 명령을 넣는다. 단계가 겹쳐 돌기 때문에 이상적으로는 클록마다 명령 하나가 끝난다. 다만 앞 명령의 결과를 기다리는 의존성이나 분기(Branch)에서 흐름이 멈춰 CPI가 올라간다.</p>
+<div class="ft">그림 20-2 5단 파이프라인: 매 클록 새 명령이 들어가 여러 명령이 동시에 진행</div><svg viewBox="0 0 520 220" class="fig"><text x="6" y="57" class="ax">명령 1</text><rect x="56" y="40" width="56" height="28" fill="#eee" stroke="#E2231A"/><text x="84" y="58" class="ax" text-anchor="middle">IF</text><rect x="114" y="40" width="56" height="28" fill="#fff" stroke="#E2231A"/><text x="142" y="58" class="ax" text-anchor="middle">ID</text><rect x="172" y="40" width="56" height="28" fill="#fff" stroke="#E2231A"/><text x="200" y="58" class="ax" text-anchor="middle">EX</text><rect x="230" y="40" width="56" height="28" fill="#fff" stroke="#E2231A"/><text x="258" y="58" class="ax" text-anchor="middle">MEM</text><rect x="288" y="40" width="56" height="28" fill="#fff" stroke="#E2231A"/><text x="316" y="58" class="ax" text-anchor="middle">WB</text><text x="6" y="91" class="ax">명령 2</text><rect x="114" y="74" width="56" height="28" fill="#eee" stroke="#111"/><text x="142" y="92" class="ax" text-anchor="middle">IF</text><rect x="172" y="74" width="56" height="28" fill="#fff" stroke="#111"/><text x="200" y="92" class="ax" text-anchor="middle">ID</text><rect x="230" y="74" width="56" height="28" fill="#fff" stroke="#111"/><text x="258" y="92" class="ax" text-anchor="middle">EX</text><rect x="288" y="74" width="56" height="28" fill="#fff" stroke="#111"/><text x="316" y="92" class="ax" text-anchor="middle">MEM</text><rect x="346" y="74" width="56" height="28" fill="#fff" stroke="#111"/><text x="374" y="92" class="ax" text-anchor="middle">WB</text><text x="6" y="125" class="ax">명령 3</text><rect x="172" y="108" width="56" height="28" fill="#eee" stroke="#111"/><text x="200" y="126" class="ax" text-anchor="middle">IF</text><rect x="230" y="108" width="56" height="28" fill="#fff" stroke="#111"/><text x="258" y="126" class="ax" text-anchor="middle">ID</text><rect x="288" y="108" width="56" height="28" fill="#fff" stroke="#111"/><text x="316" y="126" class="ax" text-anchor="middle">EX</text><rect x="346" y="108" width="56" height="28" fill="#fff" stroke="#111"/><text x="374" y="126" class="ax" text-anchor="middle">MEM</text><rect x="404" y="108" width="56" height="28" fill="#fff" stroke="#111"/><text x="432" y="126" class="ax" text-anchor="middle">WB</text><text x="6" y="159" class="ax">명령 4</text><rect x="230" y="142" width="56" height="28" fill="#eee" stroke="#111"/><text x="258" y="160" class="ax" text-anchor="middle">IF</text><rect x="288" y="142" width="56" height="28" fill="#fff" stroke="#111"/><text x="316" y="160" class="ax" text-anchor="middle">ID</text><rect x="346" y="142" width="56" height="28" fill="#fff" stroke="#111"/><text x="374" y="160" class="ax" text-anchor="middle">EX</text><rect x="404" y="142" width="56" height="28" fill="#fff" stroke="#111"/><text x="432" y="160" class="ax" text-anchor="middle">MEM</text><rect x="462" y="142" width="56" height="28" fill="#fff" stroke="#111"/><text x="490" y="160" class="ax" text-anchor="middle">WB</text><text x="56" y="22" class="ax">클록 1 → 8: 매 클록 새 명령이 들어가 5개가 동시에 처리됨</text><text x="56" y="204" class="ax">IF 인출 · ID 해독 · EX 실행 · MEM 메모리 접근 · WB 쓰기</text></svg><div class="src">자료: Patterson·Hennessy(2020), 자체 작성</div>
+
+<h2>20-4 메모리 계층: 빠른 것은 작고 큰 것은 느리다</h2>
+<p>빠른 메모리는 면적과 전력을 많이 쓰고, 큰 메모리는 느리다. 레지스터와 캐시는 SRAM(Static RAM, 트랜지스터 6개로 한 비트를 저장)으로 만들어 빠르지만 비싸고, 주 메모리는 DRAM(1 트랜지스터 + 1 커패시터)으로 만들어 SRAM보다 훨씬 싸고 크다. 스토리지는 NAND 플래시가 맡는다. 이 사다리가 메모리 계층(Memory Hierarchy)이다.</p>
+<table><thead><tr><th>계층</th><th>소자</th><th>접근 지연</th><th>용량 규모</th></tr></thead><tbody>
+<tr><td>레지스터</td><td>논리 회로</td><td>0.3ns</td><td>수 KB</td></tr>
+<tr><td>L1 캐시</td><td>SRAM</td><td>1ns</td><td>수십 KB</td></tr>
+<tr><td>L2·L3 캐시</td><td>SRAM</td><td>10ns</td><td>수 MB~수백 MB</td></tr>
+<tr><td>주 메모리</td><td>DRAM</td><td>80ns</td><td>수십~수천 GB</td></tr>
+<tr><td>스토리지</td><td>NAND SSD</td><td>100µs</td><td>수 TB</td></tr>
+</tbody></table>
+<div class="src">자료: 자체 추정(교재 수준 자릿수 예시값)</div>
+<div class="ft">그림 20-3 메모리 계층별 접근 지연: DRAM은 L1의 약 80배, SSD는 DRAM의 약 1,000배</div><svg viewBox="0 0 520 252" class="fig"><text x="142" y="37" class="ax" text-anchor="end">레지스터</text><rect x="150" y="20" width="19.8" height="24" fill="#bbb"/><text x="175.8" y="37" class="ax">0.3ns</text><text x="142" y="75" class="ax" text-anchor="end">L1 캐시(SRAM)</text><rect x="150" y="58" width="41.4" height="24" fill="#bbb"/><text x="197.4" y="75" class="ax">1ns</text><text x="142" y="113" class="ax" text-anchor="end">L2·L3 캐시(SRAM)</text><rect x="150" y="96" width="82.9" height="24" fill="#bbb"/><text x="238.9" y="113" class="ax">10ns</text><text x="142" y="151" class="ax" text-anchor="end">DRAM</text><rect x="150" y="134" width="120.3" height="24" fill="#E2231A"/><text x="276.3" y="151" class="ax">80ns</text><text x="142" y="189" class="ax" text-anchor="end">SSD(NAND)</text><rect x="150" y="172" width="248.6" height="24" fill="#bbb"/><text x="404.6" y="189" class="ax">100µs</text><text x="150" y="214" class="ax">접근 지연(가로 길이는 로그 눈금)</text><text x="150" y="232" class="ax">한 칸 아래로 갈수록 약 10~1,000배 느리고 용량은 커진다</text></svg><div class="src">자료: 자체 추정(예시값)</div>
+<p>이 계층이 성립하려면 프로그램이 같은 데이터를 다시 쓰는 시간 지역성(Temporal Locality)과 근처 데이터를 이어서 쓰는 공간 지역성(Spatial Locality)을 가져야 한다. 배열을 순서대로 훑는 코드는 둘 다 만족하므로 캐시에서 대부분 해결된다.</p>
+
+<h2>20-5 캐시와 평균 접근 시간</h2>
+<p>캐시(Cache)는 자주 쓰는 데이터 일부를 CPU 가까이에 복사해 두는 SRAM이다. 원하는 데이터가 캐시에 있으면 히트(Hit), 없으면 미스(Miss)이며 미스일 때는 아래 계층까지 내려가야 한다. 평균 접근 시간(Average Memory Access Time)은 다음과 같다.</p>
+<div class="eq">AMAT = 히트 시간 + 미스율 × 미스 페널티</div>
+<p>L1 히트 1ns, 미스 페널티 80ns(DRAM 접근)로 두면 미스율 5%에서 AMAT = 1 + 0.05 × 80 = 5ns이고, 미스율 2%면 2.6ns다. 미스율이 5%에서 2%로 줄면 평균 접근 시간이 거의 절반이 된다. 캐시 용량을 키우는 투자가 CPU 설계에서 면적 대부분을 쓰는 이유다.</p>
+<div class="ft">그림 20-4 L1 미스율이 오를수록 평균 접근 시간이 직선으로 증가</div><svg viewBox="0 0 520 300" class="fig"><defs><clipPath id="lc1"><rect x="56" y="30" width="454" height="230"/></clipPath></defs><line x1="56" y1="260" x2="510" y2="260" stroke="#111"/><line x1="56" y1="260" x2="56" y2="28" stroke="#111"/><text x="56.0" y="276" class="ax" text-anchor="middle">0</text><text x="144.8" y="276" class="ax" text-anchor="middle">2</text><text x="233.6" y="276" class="ax" text-anchor="middle">4</text><text x="322.4" y="276" class="ax" text-anchor="middle">6</text><text x="411.2" y="276" class="ax" text-anchor="middle">8</text><text x="500.0" y="276" class="ax" text-anchor="middle">10</text><text x="50" y="264.0" class="ax" text-anchor="end">0</text><text x="50" y="219.2" class="ax" text-anchor="end">2</text><text x="50" y="174.4" class="ax" text-anchor="end">4</text><text x="50" y="129.6" class="ax" text-anchor="end">6</text><text x="50" y="84.8" class="ax" text-anchor="end">8</text><text x="50" y="40.0" class="ax" text-anchor="end">10</text><text x="508" y="292" class="ax" text-anchor="end">L1 미스율(%)</text><text x="6" y="14" class="ax">평균 접근 시간(ns)</text><polyline points="56.0,237.6 100.4,219.7 144.8,201.8 189.2,183.8 233.6,165.9 278.0,148.0 322.4,130.1 366.8,112.2 411.2,94.2 455.6,76.3 500.0,58.4" fill="none" stroke="#E2231A" stroke-width="1.7" clip-path="url(#lc1)"/><text x="498.0" y="52.4" class="ax" text-anchor="end" fill="#E2231A">L1 히트 1ns, 미스 페널티 80ns</text></svg><div class="src">자료: 자체 추정(예시값)</div>
+
+<h2>20-6 메모리 벽과 GPU의 병렬성</h2>
+<p>1980년대 이후 프로세서 성능은 DRAM 지연 개선 속도를 앞질러 올랐다. 둘의 격차가 벌어져 연산 장치가 데이터를 기다리는 시간이 늘어나는 현상을 메모리 벽이라 부른다. 캐시는 이 격차를 줄이는 첫 방어선이고, 메모리 병렬성을 높이는 HBM은 두 번째 방어선이다.</p>
+<p>GPU(Graphics Processing Unit)는 다른 접근을 쓴다. CPU가 복잡한 제어로 한 스레드를 빠르게 끝내는 설계라면, GPU는 단순한 연산 코어 수천 개를 두고 같은 명령을 서로 다른 데이터에 동시에 적용한다. 이를 SIMT(Single Instruction, Multiple Threads)라 한다. 메모리 지연이 생기면 대기하는 스레드를 접어 두고 다른 스레드를 실행해 지연을 가린다. 행렬곱처럼 독립적인 연산이 많은 작업에서 GPU가 유리한 이유다.</p>
+
+<h2>20-7 루프라인: 연산이 느린지 메모리가 느린지 가르는 한 장</h2>
+<p>연산 집약도(Arithmetic Intensity) I는 메모리에서 1바이트를 가져올 때 수행하는 부동소수점 연산 수(FLOP/Byte)다. 루프라인 모델(Roofline Model)은 달성 가능한 성능을 두 상한 중 작은 쪽으로 본다.</p>
+<div class="eq">성능 = min(P<sub>peak</sub>, BW × I)</div>
+<div class="eqn">P<sub>peak</sub>: 최대 연산 성능(FLOPS), BW: 메모리 대역폭(Byte/s)</div>
+<p>예시 가속기를 P<sub>peak</sub> = 100TFLOPS, BW = 3TB/s로 두면 꼭짓점은 100 / 3 ≈ 33 FLOP/B다. I가 33보다 작은 작업은 메모리가 한계이고, 큰 작업은 연산이 한계다. N×N 행렬 두 개를 곱하면 연산은 2N³, 16비트 기준 데이터 이동은 6N² 바이트이므로 I = N/3이다. N = 4,096이면 I ≈ 1,365로 연산 한계에 놓인다. 반면 거대 언어 모델(LLM)이 한 토큰을 생성할 때는 모든 가중치(파라미터당 2바이트)를 읽고 파라미터당 2 FLOP(곱셈 1, 덧셈 1)을 쓰므로 배치 1에서 I = 1이다. 성능은 3TB/s × 1 = 3TFLOPS로 최대치의 3%에 그친다. 배치를 32로 키우면 I = 32가 되어 96TFLOPS까지 올라간다.</p>
+<div class="ft">그림 20-5 루프라인: LLM 토큰 생성은 메모리 대역폭 구간, 큰 행렬곱은 연산 구간</div><svg viewBox="0 0 520 300" class="fig"><line x1="56" y1="260" x2="510" y2="260" stroke="#111"/><line x1="56" y1="260" x2="56" y2="12" stroke="#111"/><text x="93.1" y="276" class="ax" text-anchor="middle">1</text><text x="216.4" y="276" class="ax" text-anchor="middle">10</text><text x="339.6" y="276" class="ax" text-anchor="middle">100</text><text x="462.9" y="276" class="ax" text-anchor="middle">1000</text><text x="50" y="236.2" class="ax" text-anchor="end">1</text><text x="50" y="144.0" class="ax" text-anchor="end">10</text><text x="50" y="51.8" class="ax" text-anchor="end">100</text><text x="508" y="292" class="ax" text-anchor="end">연산 집약도(FLOP/Byte, 로그)</text><text x="6" y="12" class="ax">성능(TFLOPS, 로그)</text><polyline points="56.0,216.0 280.8,47.8 500.0,47.8" fill="none" stroke="#111" stroke-width="1.8"/><text x="286.8" y="41.8" class="ax">꼭짓점 33.3 FLOP/B</text><circle cx="93.1" cy="188.2" r="4.5" fill="#E2231A"/><text x="101.1" y="204.2" class="ax" text-anchor="start" fill="#E2231A">LLM 디코드 배치 1</text><circle cx="278.6" cy="49.4" r="4.5" fill="#E2231A"/><text x="286.6" y="65.4" class="ax" text-anchor="start" fill="#E2231A">배치 32</text><circle cx="479.6" cy="47.8" r="4.5" fill="#111"/><text x="471.6" y="63.8" class="ax" text-anchor="end" fill="#111">4096³ 행렬곱</text></svg><div class="src">자료: Williams 외(2009), 자체 추정(예시값)</div>
+
+<h2>20-8 산업 연결: AI 서버가 메모리를 먹는 이유</h2>
+<p>루프라인이 보여 주듯 LLM 추론은 대역폭이 성능을 정한다. 가중치가 70GB인 모델(70B 파라미터, 8비트)은 토큰 하나를 만들 때마다 70GB를 읽어야 하므로 4.8TB/s 가속기에서 이론상 초당 약 69토큰(4.8TB/s ÷ 70GB)이 상한이다(자체 추정, 예시값). 성능을 올리려면 대역폭을, 더 큰 모델을 올리려면 용량을 늘려야 한다. 그래서 가속기 제조사는 HBM(High Bandwidth Memory)을 점점 많이, 빠르게 붙인다.</p>
+<p>NVIDIA 제품 페이지 기준으로 H200은 141GB HBM3e와 4.8TB/s 대역폭을 제공한다. 이전 세대 H100은 80GB HBM3, 3.35TB/s이며 H200은 같은 Hopper 아키텍처에서 메모리만 키운 제품이다. 국내 NPU 업체 리벨리온(Rebellions)은 2025년 8월 Hot Chips에서 REBEL-Quad를 공개했는데, HBM3E 144GB, 대역폭 4.8TB/s, 삼성 4nm 공정 기반이다.</p>
+<div class="ft">그림 20-6 가속기 1개당 HBM 용량: H100 80GB에서 H200 141GB로 확대</div><svg viewBox="0 0 520 192" class="fig"><text x="180" y="31" class="ax" text-anchor="end">H100 (HBM3)</text><rect x="190" y="14" width="112" height="24" fill="#bbb"/><text x="308" y="31" class="ax">80GB · 3.35TB/s</text><text x="180" y="77" class="ax" text-anchor="end">H200 (HBM3e)</text><rect x="190" y="60" width="197" height="24" fill="#E2231A"/><text x="393" y="77" class="ax">141GB · 4.8TB/s</text><text x="180" y="123" class="ax" text-anchor="end">Rebellions REBEL-Quad(HBM3E)</text><rect x="190" y="106" width="202" height="24" fill="#bbb"/><text x="398" y="123" class="ax">144GB · 4.8TB/s</text><text x="10" y="152" class="ax">가속기 1개당 HBM 용량(GB)과 대역폭</text><text x="10" y="170" class="ax">컴퓨트가 같은 H100→H200도 메모리만 키워 성능을 올림</text></svg><div class="src">자료: NVIDIA, Rebellions</div>
+<p>가속기 1개가 DRAM 수십 GB가 아니라 HBM 100GB 이상을 쓰므로 서버 한 대의 메모리 비트 수요가 일반 서버보다 훨씬 크다. HBM은 DRAM 칩을 쌓은 것이어서 같은 웨이퍼에서 얻는 비트 수가 줄고, 이 때문에 HBM 비중이 오르면 일반 DRAM 공급이 빠듯해진다. 이 연쇄는 22장 DRAM과 24장 HBM에서 숫자로 확인한다.</p>
+
+<h2>20-9 재무 연결: 설비투자와 재고가 메모리 계층에 걸린다</h2>
+<p>메모리 업체 입장에서 계층 구조는 제품 믹스를 뜻한다. 같은 DRAM 라인에서 서버용 DDR, 모바일용 LPDDR, HBM을 만들면 제품별 단가·수율·고객이 다르다. HBM은 DRAM 칩을 쌓아 만들어 같은 웨이퍼에서 나오는 비트 수가 적으므로 비트당 원가 구조도 다르다. 이 숫자는 26~28장에서 공시로 다룬다.</p>
+
+<h2>20-10 확인 문제</h2>
+<details><summary>Q1. IC = 20억, CPI = 2, 클록 4GHz인 프로그램의 실행 시간은?</summary><div>20×10<sup>8</sup> × 2 / (4×10<sup>9</sup>) = 1초.</div></details>
+<details><summary>Q2. L1 히트 1ns, 미스율 4%, 미스 페널티 100ns면 AMAT는?</summary><div>1 + 0.04 × 100 = 5ns.</div></details>
+<details><summary>Q3. 예시 가속기(100TFLOPS, 3TB/s)에서 I = 10 작업의 달성 성능은?</summary><div>min(100, 3 × 10) = 30TFLOPS. 꼭짓점 33 FLOP/B보다 왼쪽이라 메모리 한계다.</div></details>
+<details><summary>Q4. 16비트 가중치 140GB 모델이 H200(4.8TB/s)에서 토큰당 가중치를 한 번 읽을 때 이론 상한 토큰 수는?</summary><div>4.8TB/s ÷ 140GB ≈ 34토큰/초. 8비트로 줄이면 약 69토큰/초다.</div></details>
+<details><summary>Q5. 같은 컴퓨트에 메모리만 늘린 H100→H200 업그레이드가 의미 있는 이유는?</summary><div>LLM 추론이 루프라인의 대역폭 구간에 있어 성능이 BW에 비례하기 때문이다. 대역폭이 3.35에서 4.8TB/s로 늘면 이론 상한이 약 43% 늘고, 용량 확대로 더 큰 모델도 올릴 수 있다.</div></details>
+
+<h2>근거</h2>
+<ol class="foot">
+<li>D. Patterson, J. Hennessy, Computer Organization and Design RISC-V Edition 2e, Morgan Kaufmann(2020), 1~6장</li>
+<li>S. Williams, A. Waterman, D. Patterson, Roofline: An Insightful Visual Performance Model, CACM 52(4)(2009)</li>
+<li>서울대 컴퓨터공학부 430.322 컴퓨터조직론</li>
+<li>NVIDIA H200 제품 페이지(141GB HBM3e, 4.8TB/s): https://www.nvidia.com/en-us/data-center/h200/</li>
+<li>NVIDIA 보도자료(2023-11-13) Hopper 강화: https://nvidianews.nvidia.com/news/nvidia-supercharges-hopper-the-worlds-leading-ai-computing-platform</li>
+<li>Rebellions REBEL-Quad Hot Chips 2025(144GB HBM3E, 4.8TB/s, Samsung 4nm): https://jp.rebellions.ai/?p=93718 , https://www.jonpeddie.com/news/rebellions-bets-on-memory-centric-ai-inference/</li>
+<li>조회일 2026-12-18. 지연·미스율·가속기 사양 예시값은 자체 추정이며 특정 제품의 측정값이 아니다. 빌더: tools/semi_book/c20.py</li>
+</ol>
+<div style="margin-top:60px"><div class="nav"><a href="20261218_19장_혼성신호IC_claude.html">← 19장 아날로그·혼성신호 IC</a><a href="20261218_21장_AI반도체_claude.html">21장 AI 반도체와 설계 생태계 →</a></div></div></main></body></html>

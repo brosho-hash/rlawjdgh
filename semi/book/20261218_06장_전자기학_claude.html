@@ -1,0 +1,133 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>6장 전자기학 핵심 — 반도체 기초 교재</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet"><style>
+:root{--red:#E2231A;--ink:#111;--g:#666;--line:#ddd}
+body{margin:0;background:#fff;color:var(--ink);font-family:'IBM Plex Sans KR','Malgun Gothic',sans-serif;font-size:16px;line-height:1.8}
+main{max-width:900px;margin:0 auto;padding:40px 28px 100px}
+h1,h2,.big{font-family:'Noto Serif KR',serif;font-weight:700}
+h1{font-size:34px;line-height:1.35;margin:6px 0 12px}
+h2{font-size:24px;margin:72px 0 4px;padding-top:16px;border-top:1px solid var(--ink)}
+h3{font-size:17px;margin:28px 0 4px}
+.tag{font-size:12.5px;color:var(--g);letter-spacing:.03em}
+.nav{display:flex;justify-content:space-between;font-size:13px;margin-bottom:22px}
+.lead{font-size:19px} .lead b{color:var(--red);font-weight:600}
+.kpis{display:flex;gap:48px;flex-wrap:wrap;margin:26px 0} .kpis .big{font-size:30px;line-height:1.2} .kpis small{display:block;color:var(--g);font-size:13px}
+.eq{font-family:'Cambria Math','Times New Roman',serif;font-size:21px;text-align:center;margin:20px 0 6px}
+.eqn{text-align:center;font-size:13px;color:var(--g);margin-bottom:14px}
+.fig{width:100%;height:auto;display:block;margin:10px 0 0}
+.ax{font-family:'IBM Plex Sans KR',sans-serif;font-size:12px;fill:#333}
+.ax2{font-size:13px;color:#333;text-align:center}
+.ft{font-weight:600;font-size:15px;margin-top:26px}
+.src{font-size:12px;color:var(--g);margin-top:4px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px} .two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.note{font-size:13.5px;color:#444;border-left:2px solid var(--red);padding-left:12px;margin:16px 0}
+table{border-collapse:collapse;font-size:14px;width:100%;margin-top:10px} th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top} th{border-bottom:1px solid var(--ink);font-weight:600}
+details{border-bottom:1px solid var(--line);padding:10px 0} summary{cursor:pointer;font-weight:500} details div{margin-top:6px;color:#333}
+.foot{font-size:12.5px;color:var(--g)} .foot li{margin:3px 0;word-break:break-all}
+a{color:var(--ink)}
+</style></head><body><main><div class="tag">반도체 기초 교재 · 전기 기초 · 6장 · v1 · 2026-12-18 · <a href="index.html">노드맵</a></div><div class="nav"><a href="20261218_05장_회로이론_claude.html">← 5장 회로이론 핵심</a><a href="20261218_07장_PN접합_claude.html">7장 PN 접합과 금속-반도체 접촉 →</a></div>
+
+<h1>6장 전자기학 핵심: 배선의 정전용량·저항이 만드는 지연과 고속 신호의 한계</h1>
+<p class="lead">칩 속의 배선은 회로도에 그려지지 않는 소자다. 이 장에서 남길 것은 <b>평행판 정전용량 C = εA/d, 배선 저항 R = ρL/A, 배선 지연이 길이의 제곱에 비례한다는 식</b>이다. 구리 배선, 저유전율(low-k) 절연막, HBM의 신호 무결성 문제가 모두 이 식에서 나온다.</p>
+<div class="kpis">
+ <div><div class="big">C = εA/d</div><small>평행판 정전용량<br>가우스 법칙에서 유도</small></div>
+ <div><div class="big">t ≈ 0.38·r·c·L²</div><small>분포 RC 배선의 50% 지연<br>길이를 2배 늘리면 지연은 4배</small></div>
+ <div><div class="big" style="color:var(--red)">Γ = (Z<sub>L</sub>−Z<sub>0</sub>)/(Z<sub>L</sub>+Z<sub>0</sub>)</div><small>반사 계수<br>고속 신호 무결성의 출발점</small></div>
+</div>
+<div class="tag">앞 장: <a href="20261218_05장_회로이론_claude.html">5장 회로이론 핵심</a> &nbsp;|&nbsp; 뒷 장: <a href="20261218_07장_PN접합_claude.html">7장 PN 접합과 금속-반도체 접촉</a>, 15장 CMOS 지연, 17장 배선·메모리 회로</div>
+
+<h2>6-1 가우스 법칙과 평행판 정전용량</h2>
+<p>전자기학(Electromagnetics)이 반도체에서 먼저 쓰이는 곳은 정전용량이다. 가우스 법칙(Gauss's Law)은 닫힌 면을 지나는 전기선속이 안에 든 전하 Q를 유전율 ε로 나눈 값과 같다는 식이다. 넓이 A인 두 도체판에 +Q와 −Q가 있고 간격이 d이면, 판 사이 전계는 균일하게 E = Q/(εA)가 된다.</p>
+<div class="eq">V = E·d = Qd/(εA)  →  C = Q/V = εA/d</div>
+<div class="eqn">ε = k·ε₀, ε₀ = 8.854×10⁻¹² F/m. 이산화규소(SiO₂)의 비유전율 k = 3.9</div>
+<p>이 식 하나가 세 가지 대상에 쓰인다. 8장 MOS 커패시터에서는 A = W·L, d = t<sub>ox</sub>인 게이트 정전용량 C<sub>ox</sub>가 되고, DRAM 셀에서는 면적과 유전율을 키우는 방향으로 설계된다. 이 장의 주제인 배선에서는 이웃 배선 사이 간격 s가 d 역할을 한다.</p>
+<div class="ft">그림 6-1 평행판 정전용량: 면적과 유전율에 비례하고 간격에 반비례</div><svg viewBox="0 0 520 210" class="fig"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#888"/></marker></defs>
+<rect x="90" y="40" width="200" height="12" fill="#cfcfcf" stroke="#111"/><rect x="90" y="150" width="200" height="12" fill="#cfcfcf" stroke="#111"/>
+<text x="296" y="50" class="ax">+Q (면적 A)</text><text x="296" y="160" class="ax">−Q</text>
+<line x1="110" y1="56" x2="110" y2="146" stroke="#E2231A" marker-end="url(#ah)"/><line x1="140" y1="56" x2="140" y2="146" stroke="#E2231A" marker-end="url(#ah)"/><line x1="170" y1="56" x2="170" y2="146" stroke="#E2231A" marker-end="url(#ah)"/><line x1="200" y1="56" x2="200" y2="146" stroke="#E2231A" marker-end="url(#ah)"/><line x1="230" y1="56" x2="230" y2="146" stroke="#E2231A" marker-end="url(#ah)"/><line x1="260" y1="56" x2="260" y2="146" stroke="#E2231A" marker-end="url(#ah)"/>
+<text x="190" y="108" class="ax" text-anchor="middle" fill="#E2231A" dy="-30">E = σ/ε (균일)</text>
+<line x1="70" y1="52" x2="70" y2="150" stroke="#888"/><text x="30" y="106" class="ax">d</text>
+<text x="20" y="196" class="ax">가우스 법칙 → E = Q/(εA), V = E·d → C = Q/V = εA/d</text>
+<text x="350" y="100" class="ax">ε = k·ε₀</text><text x="350" y="120" class="ax">SiO₂: k = 3.9</text></svg><div class="src">자료: Hayt·Buck(2018), 자체 작성</div>
+
+<h2>6-2 배선 정전용량: 간격이 좁아질수록 이웃이 지배</h2>
+<p>배선 하나는 위층, 아래층, 양옆 이웃과 각각 정전용량을 갖는다. 미세 공정에서는 배선 높이 t가 폭보다 크고 간격 s가 좁아서 양옆 성분이 가장 커진다. 평행판 근사로 두 옆면만 계산하면 단위 길이당 c<sub>옆</sub> ≈ 2·ε·t/s다.</p>
+<p>예시로 t = 200nm, s = 100nm, k = 3.9를 넣는다. 그러면 c<sub>옆</sub> = 2 × 3.9 × 8.854×10⁻¹² × 2 = 1.38×10⁻¹⁰ F/m, 즉 0.138fF/µm다. 위·아래·가장자리 성분을 0.06fF/µm이라 두면 총 c ≈ 0.2fF/µm가 된다. 이웃 배선이 반대 방향으로 변하면 실효 정전용량이 커지는 결합(Crosstalk) 효과도 있어서 설계에서는 이 값을 다시 보정한다.</p>
+<div class="ft">그림 6-2 배선 한 가닥이 갖는 정전용량 성분: 양옆 이웃이 가장 큼</div><svg viewBox="0 0 520 220" class="fig">
+<rect x="60" y="30" width="330" height="14" fill="#eee" stroke="#888"/><text x="400" y="42" class="ax">위층 배선</text>
+<rect x="60" y="170" width="330" height="14" fill="#eee" stroke="#888"/><text x="400" y="182" class="ax">아래층 배선·기판</text>
+<rect x="110" y="70" width="46" height="70" fill="#bbb" stroke="#111"/><rect x="202" y="70" width="46" height="70" fill="#bbb" stroke="#111"/><rect x="294" y="70" width="46" height="70" fill="#bbb" stroke="#111"/>
+<text x="225" y="108" class="ax" text-anchor="middle" fill="#E2231A">가운데 배선</text>
+<line x1="156" y1="105" x2="202" y2="105" stroke="#E2231A" marker-end="url(#ah)"/><line x1="248" y1="105" x2="294" y2="105" stroke="#E2231A" marker-end="url(#ah)"/>
+<text x="178" y="98" class="ax" text-anchor="middle" fill="#E2231A">C_옆</text><text x="270" y="98" class="ax" text-anchor="middle" fill="#E2231A">C_옆</text>
+<text x="225" y="62" class="ax" text-anchor="middle">C_위</text><text x="225" y="162" class="ax" text-anchor="middle">C_아래</text>
+<text x="20" y="208" class="ax">좁은 간격(s)에서는 이웃 배선과의 C_옆이 대부분: c ≈ 2·ε·t/s + 위·아래·가장자리</text>
+<defs><marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#888"/></marker></defs></svg><div class="src">자료: Weste·Harris(2011), 자체 작성</div>
+
+<h2>6-3 배선 저항과 지연: 왜 L²인가</h2>
+<p>배선 저항은 도체의 비저항(Resistivity) ρ, 길이 L, 단면적 A로 R = ρL/A가 된다. 폭 100nm, 높이 200nm 배선에 ρ = 2.0×10⁻⁸Ω·m를 넣는다(구리 벌크 값보다 크게 둔 예시값). 길이 1mm에서 R = 2×10⁻⁸ × 10⁻³ / (10⁻⁷ × 2×10⁻⁷) = 1kΩ이다. 단위 길이당 저항 r = 1kΩ/mm, 정전용량 c = 0.2fF/µm = 200fF/mm다.</p>
+<p>배선은 저항과 정전용량이 길이를 따라 퍼져 있다. 길이 L의 RC 사다리에서 끝점 지연은 엘모어(Elmore) 지연 r·c·L²/2이고, 50% 지연으로 환산하면 아래 식이 된다.</p>
+<div class="eq">t<sub>50</sub> ≈ 0.38·R<sub>tot</sub>C<sub>tot</sub> = 0.38·r·c·L²</div>
+<div class="eqn">R<sub>tot</sub> = rL, C<sub>tot</sub> = cL. 길이를 2배로 늘리면 R과 C가 모두 2배가 되어 지연은 4배</div>
+<p>예시값으로 0.38 × 1kΩ × 200fF = 76ps/mm²이므로 1mm는 76ps, 2mm는 304ps, 3mm는 684ps다. 이 때문에 긴 배선은 중간에 증폭기(리피터, Repeater)를 넣어 구간으로 쪼갠다. N개 구간으로 나누면 구간 지연은 1/N²이 되어 전체는 선형에 가까워진다. 단, 리피터 자체의 지연과 전력이 더해지는 대가를 치른다.</p>
+<div class="ft">그림 6-3 배선 지연: 리피터가 없으면 L²로 급증, 삽입하면 L에 비례</div><svg viewBox="0 0 520 300" class="fig"><defs><clipPath id="lc1"><rect x="56" y="30" width="454" height="230"/></clipPath></defs><line x1="56" y1="260" x2="510" y2="260" stroke="#111"/><line x1="56" y1="260" x2="56" y2="28" stroke="#111"/><text x="56.0" y="276" class="ax" text-anchor="middle">0</text><text x="204.0" y="276" class="ax" text-anchor="middle">1</text><text x="352.0" y="276" class="ax" text-anchor="middle">2</text><text x="500.0" y="276" class="ax" text-anchor="middle">3</text><text x="50" y="264.0" class="ax" text-anchor="end">0</text><text x="50" y="200.0" class="ax" text-anchor="end">200</text><text x="50" y="136.0" class="ax" text-anchor="end">400</text><text x="50" y="72.0" class="ax" text-anchor="end">600</text><text x="508" y="292" class="ax" text-anchor="end">배선 길이 L (mm)</text><text x="6" y="14" class="ax">지연 (ps)</text><polyline points="56.0,260.0 63.4,259.9 70.8,259.8 78.2,259.5 85.6,259.0 93.0,258.5 100.4,257.8 107.8,257.0 115.2,256.1 122.6,255.1 130.0,253.9 137.4,252.6 144.8,251.2 152.2,249.7 159.6,248.1 167.0,246.3 174.4,244.4 181.8,242.4 189.2,240.3 196.6,238.1 204.0,235.7 211.4,233.2 218.8,230.6 226.2,227.8 233.6,225.0 241.0,222.0 248.4,218.9 255.8,215.7 263.2,212.3 270.6,208.9 278.0,205.3 285.4,201.6 292.8,197.7 300.2,193.8 307.6,189.7 315.0,185.5 322.4,181.2 329.8,176.8 337.2,172.2 344.6,167.5 352.0,162.7 359.4,157.8 366.8,152.7 374.2,147.6 381.6,142.3 389.0,136.9 396.4,131.3 403.8,125.7 411.2,119.9 418.6,114.0 426.0,108.0 433.4,101.9 440.8,95.6 448.2,89.2 455.6,82.7 463.0,76.1 470.4,69.3 477.8,62.5 485.2,55.5 492.6,48.4 500.0,41.1" fill="none" stroke="#E2231A" stroke-width="1.7" clip-path="url(#lc1)"/><text x="498.0" y="42.0" class="ax" text-anchor="end" fill="#E2231A">리피터 없음 ∝ L²</text><polyline points="56.0,260.0 63.4,258.7 70.8,257.4 78.2,256.2 85.6,254.9 93.0,253.6 100.4,252.3 107.8,251.0 115.2,249.8 122.6,248.5 130.0,247.2 137.4,245.9 144.8,244.6 152.2,243.4 159.6,242.1 167.0,240.8 174.4,239.5 181.8,238.2 189.2,237.0 196.6,235.7 204.0,234.4 211.4,233.1 218.8,231.8 226.2,230.6 233.6,229.3 241.0,228.0 248.4,226.7 255.8,225.4 263.2,224.2 270.6,222.9 278.0,221.6 285.4,220.3 292.8,219.0 300.2,217.8 307.6,216.5 315.0,215.2 322.4,213.9 329.8,212.6 337.2,211.4 344.6,210.1 352.0,208.8 359.4,207.5 366.8,206.2 374.2,205.0 381.6,203.7 389.0,202.4 396.4,201.1 403.8,199.8 411.2,198.6 418.6,197.3 426.0,196.0 433.4,194.7 440.8,193.4 448.2,192.2 455.6,190.9 463.0,189.6 470.4,188.3 477.8,187.0 485.2,185.8 492.6,184.5 500.0,183.2" fill="none" stroke="#111" stroke-width="1.7" clip-path="url(#lc1)"/><text x="498.0" y="177.2" class="ax" text-anchor="end" fill="#111">리피터 삽입 ∝ L</text></svg><div class="src">자료: 자체 추정(r=1kΩ/mm, c=200fF/mm, 리피터 80ps/mm는 예시값)</div>
+
+<h2>6-4 인덕턴스와 전송선: 신호가 선을 따라 달리는 시간</h2>
+<p>배선이 짧고 신호가 느릴 때는 RC만으로 충분하다. 신호가 빨라지거나 선이 길어지면 인덕턴스(Inductance)가 개입해, 선을 파동이 전파하는 전송선(Transmission Line)으로 다뤄야 한다. 선의 단위 길이당 인덕턴스 L′와 정전용량 C′가 특성 임피던스(Characteristic Impedance) Z₀ = √(L′/C′)와 전파 속도 v = 1/√(L′C′)를 정한다. 유전율 3.9 매질에서는 v ≈ 1.5×10⁸ m/s이고, 1mm를 가는 데 약 6.6ps가 걸린다.</p>
+<p>신호 상승 시간 t<sub>r</sub>에 비해 편도 비행 시간이 무시할 수 없을 만큼 길어지면(대략 t<sub>r</sub>의 1/6 이상이 경험칙) 전송선으로 봐야 한다. 이때 선 끝의 부하가 Z₀와 다르면 신호 일부가 되돌아오며, 반사 계수는 Γ = (Z<sub>L</sub> − Z₀)/(Z<sub>L</sub> + Z₀)이다. 되돌아온 신호가 다음 비트와 겹치면 눈이 닫혀 오류가 난다. 해법은 종단 저항으로 Z<sub>L</sub> = Z₀를 맞추는 것이다.</p>
+<div class="ft">그림 6-4 전송선과 반사: 부하가 Z₀와 같을 때만 반사가 사라짐</div><svg viewBox="0 0 520 190" class="fig">
+<rect x="20" y="62" width="60" height="30" fill="#fff" stroke="#111"/><text x="50" y="82" class="ax" text-anchor="middle">드라이버 R_s</text>
+<line x1="80" y1="77" x2="170" y2="77" stroke="#111"/>
+<rect x="170" y="60" width="180" height="34" fill="#eee" stroke="#111"/><text x="260" y="82" class="ax" text-anchor="middle">전송선 Z₀ = √(L′/C′)</text>
+<line x1="350" y1="77" x2="400" y2="77" stroke="#111"/><rect x="400" y="62" width="70" height="30" fill="#fff" stroke="#E2231A"/><text x="435" y="82" class="ax" text-anchor="middle" fill="#E2231A">부하 Z_L</text>
+<text x="20" y="130" class="ax">반사 계수 Γ = (Z_L − Z₀)/(Z_L + Z₀)</text>
+<text x="20" y="152" class="ax">Z_L = Z₀ → Γ = 0(반사 없음)   Z_L = ∞ → Γ = +1   Z_L = 0 → Γ = −1</text>
+<text x="20" y="174" class="ax">Z₀ = 50Ω, Z_L = 100Ω → Γ = 1/3</text></svg><div class="src">자료: Hayt·Buck(2018), 자체 작성</div>
+
+<h2>6-5 표피 효과: 고주파에서 전류가 표면으로 쏠림</h2>
+<p>주파수가 높아지면 도체 안 자기장 변화 때문에 전류가 표면 근처로 몰린다(표피 효과, Skin Effect). 전류가 흐르는 깊이를 표피 깊이 δ라 하며 아래 식으로 구한다.</p>
+<div class="eq">δ = √(ρ / (π·f·μ))</div>
+<div class="eqn">구리 ρ = 1.68×10⁻⁸Ω·m, μ = μ₀ = 4π×10⁻⁷ H/m</div>
+<p>계산하면 1GHz에서 δ ≈ 2.06µm, 10GHz에서 0.65µm다. 칩 안 배선은 폭이 0.1µm 안팎이어서 단면 전체를 쓰기 때문에 표피 효과가 작다. 반면 패키지 기판과 보드의 구리 배선은 두께가 수µm에서 수십µm이므로 10GHz 이상에서 유효 단면이 줄어 손실이 늘어난다. 고속 인터페이스의 손실과 설계 난도가 올라가는 이유다.</p>
+<div class="ft">그림 6-5 구리의 표피 깊이: 1GHz에서 2.06µm, 10GHz에서 0.65µm</div><svg viewBox="0 0 520 300" class="fig"><defs><clipPath id="lc2"><rect x="56" y="30" width="454" height="230"/></clipPath></defs><line x1="56" y1="260" x2="510" y2="260" stroke="#111"/><line x1="56" y1="260" x2="56" y2="28" stroke="#111"/><text x="56.0" y="276" class="ax" text-anchor="middle">0</text><text x="144.8" y="276" class="ax" text-anchor="middle">1</text><text x="233.6" y="276" class="ax" text-anchor="middle">2</text><text x="322.4" y="276" class="ax" text-anchor="middle">3</text><text x="411.2" y="276" class="ax" text-anchor="middle">4</text><text x="500.0" y="276" class="ax" text-anchor="middle">5</text><text x="50" y="264.0" class="ax" text-anchor="end">10^-1</text><text x="50" y="189.3" class="ax" text-anchor="end">10^0</text><text x="50" y="114.7" class="ax" text-anchor="end">10^1</text><text x="50" y="40.0" class="ax" text-anchor="end">10^2</text><text x="508" y="292" class="ax" text-anchor="end">f (로그, 1MHz=0 · 1GHz=3 · 100GHz=5)</text><text x="6" y="14" class="ax">δ (µm, 로그)</text><polyline points="56.0,49.9 60.4,51.7 64.9,53.6 69.3,55.5 73.8,57.3 78.2,59.2 82.6,61.1 87.1,62.9 91.5,64.8 96.0,66.7 100.4,68.5 104.8,70.4 109.3,72.3 113.7,74.1 118.2,76.0 122.6,77.9 127.0,79.7 131.5,81.6 135.9,83.5 140.4,85.3 144.8,87.2 149.2,89.1 153.7,90.9 158.1,92.8 162.6,94.7 167.0,96.5 171.4,98.4 175.9,100.3 180.3,102.1 184.8,104.0 189.2,105.9 193.6,107.7 198.1,109.6 202.5,111.5 207.0,113.3 211.4,115.2 215.8,117.1 220.3,118.9 224.7,120.8 229.2,122.7 233.6,124.5 238.0,126.4 242.5,128.3 246.9,130.1 251.4,132.0 255.8,133.9 260.2,135.7 264.7,137.6 269.1,139.5 273.6,141.3 278.0,143.2 282.4,145.1 286.9,146.9 291.3,148.8 295.8,150.7 300.2,152.5 304.6,154.4 309.1,156.3 313.5,158.1 318.0,160.0 322.4,161.9 326.8,163.7 331.3,165.6 335.7,167.5 340.2,169.3 344.6,171.2 349.0,173.1 353.5,174.9 357.9,176.8 362.4,178.7 366.8,180.5 371.2,182.4 375.7,184.3 380.1,186.1 384.6,188.0 389.0,189.9 393.4,191.7 397.9,193.6 402.3,195.5 406.8,197.3 411.2,199.2 415.6,201.1 420.1,202.9 424.5,204.8 429.0,206.7 433.4,208.5 437.8,210.4 442.3,212.3 446.7,214.1 451.2,216.0 455.6,217.9 460.0,219.7 464.5,221.6 468.9,223.5 473.4,225.3 477.8,227.2 482.2,229.1 486.7,230.9 491.1,232.8 495.6,234.7 500.0,236.5" fill="none" stroke="#111" stroke-width="1.7" clip-path="url(#lc2)"/><circle cx="322.4" cy="154.8" r="3.5" fill="#E2231A"/><text x="328.4" y="148.8" class="ax" fill="#E2231A">2.06µm</text><circle cx="411.2" cy="194.8" r="3.5" fill="#E2231A"/><text x="417.2" y="188.8" class="ax" fill="#E2231A">0.65µm</text></svg><div class="src">자료: 자체 추정(δ 식 계산)</div>
+
+<h2>6-6 숫자로 확인: 배선 예시</h2>
+<table><thead><tr><th>조건</th><th>계산</th><th>결과</th></tr></thead><tbody>
+<tr><td>평행판: A = 1µm², d = 10nm, k = 3.9</td><td>3.9 × 8.854×10⁻¹² × 10⁻¹² / 10⁻⁸</td><td>약 3.45fF</td></tr>
+<tr><td>배선 폭 100nm × 높이 200nm, ρ = 2.0×10⁻⁸, L = 1mm</td><td>ρL/A</td><td>1kΩ</td></tr>
+<tr><td>c = 0.2fF/µm, L = 1mm</td><td>0.2 × 1,000</td><td>200fF</td></tr>
+<tr><td>50% 지연(1mm)</td><td>0.38 × 1k × 200f</td><td>76ps</td></tr>
+<tr><td>길이 2배(2mm)</td><td>76 × 4</td><td>304ps</td></tr>
+<tr><td>low-k(k = 2.7)로 교체</td><td>2.7/3.9 = 0.69</td><td>c 약 31% 감소(옆 성분 기준)</td></tr>
+<tr><td>Al(2.65) → Cu(1.68), ρ비</td><td>1.68/2.65</td><td>저항 37% 감소</td></tr>
+</tbody></table>
+<div class="src">자료: 자체 추정(예시값)</div>
+
+<h2>6-7 산업 연결: 구리, low-k, HBM의 신호 무결성</h2>
+<p>배선 지연 식에서 줄일 수 있는 항은 ρ(저항), k(정전용량), 길이다. 업계는 먼저 ρ를 건드렸다. IBM은 1997년 9월 22일 CMOS 7S 공정의 구리 배선을 발표했다. 구리가 알루미늄보다 저항이 약 40% 낮아 마이크로프로세서 속도가 15% 오른다고 밝혔다. 구리는 식각이 어려워 절연막에 홈을 파고 채운 뒤 깎아내는 다마신(Damascene) 방식과 CMP를 쓰게 되면서 공정 장비 구성도 바뀌었다.</p>
+<p>다음은 k였다. Intel은 2003년 90nm 공정에 구리 7층과 탄소 첨가 산화막(CDO) 절연막을 도입했다. 학회 논문에서 130nm 세대 대비 층간·층내 정전용량 20% 이상, RC 25~30% 개선을 보고했다. 그림 6-6의 재료 항 계산(Al+SiO₂ 100 → Cu+SiO₂ 63 → Cu+low-k 44)이 이 방향을 단순화해 보여준다. 대가는 low-k 막의 기계적 강도 저하이며, 패키징 단계 균열 위험이 따라온다.</p>
+<p>최근 쟁점은 HBM(High Bandwidth Memory)이다. HBM은 DRAM을 적층하고 실리콘 인터포저로 GPU 옆에 붙여 짧은 배선 여러 가닥으로 대역폭을 얻는다. JEDEC의 HBM4는 I/O를 1,024개에서 2,048개로 늘렸고, 신호 범프가 늘어나는 동시에 전원·접지 핀도 더 필요해 신호 무결성 여유가 줄어든다. 폭을 넓히면 이웃 배선 결합과 전원 잡음이 커지므로 국내 메모리 업체의 적층 간격과 패키징 기술이 경쟁 변수가 된다. 이어지는 18~19장과 장비 장에서 TSV·본딩 공정을 다룬다.</p>
+<div class="ft">그림 6-6 배선 RC 지연의 재료 항: 구리와 low-k로 약 44까지 감소</div><svg viewBox="0 0 520 230" class="fig"><line x1="150" y1="20" x2="150" y2="200" stroke="#111"/><text x="144" y="48" class="ax" text-anchor="end">Al + SiO₂</text><rect x="150" y="30" width="300.0" height="28" fill="#d0d0d0"/><text x="456.0" y="49" class="ax">100</text><text x="144" y="100" class="ax" text-anchor="end">Cu + SiO₂</text><rect x="150" y="82" width="190.2" height="28" fill="#d0d0d0"/><text x="346.2" y="101" class="ax">63</text><text x="144" y="152" class="ax" text-anchor="end">Cu + low-k(k=2.7)</text><rect x="150" y="134" width="131.7" height="28" fill="#E2231A"/><text x="287.7" y="153" class="ax">44</text><text x="150" y="214" class="ax">배선 RC 지연의 재료 항(ρ×k) 상대값, Al + SiO₂ = 100</text></svg><div class="src">자료: 자체 추정(ρ_Al=2.65, ρ_Cu=1.68×10⁻⁸Ω·m, k=3.9·2.7)</div>
+<div class="ft">그림 6-7 HBM의 구조: 짧은 배선을 2,048가닥으로 넓혀 대역폭 확보</div><svg viewBox="0 0 520 210" class="fig"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#888"/></marker></defs><rect x="20" y="150" width="480" height="30" fill="#eee" stroke="#888"/><text x="260" y="170" class="ax" text-anchor="middle">실리콘 인터포저(배선층)</text><rect x="40" y="70" width="150" height="80" fill="#d0d0d0" stroke="#111"/><text x="115" y="115" class="ax" text-anchor="middle">GPU·가속기</text><rect x="300" y="70" width="110" height="16" fill="#fff" stroke="#111"/><rect x="300" y="90" width="110" height="16" fill="#fff" stroke="#111"/><rect x="300" y="110" width="110" height="16" fill="#fff" stroke="#111"/><rect x="300" y="130" width="110" height="16" fill="#fff" stroke="#111"/><text x="355" y="62" class="ax" text-anchor="middle">HBM 적층 DRAM</text><line x1="190" y1="140" x2="300" y2="140" stroke="#E2231A" stroke-width="2.2"/><line x1="190" y1="146" x2="300" y2="146" stroke="#E2231A" stroke-width="2.2"/><text x="245" y="132" class="ax" text-anchor="middle" fill="#E2231A">I/O 2,048개(HBM4)</text><text x="20" y="200" class="ax">짧은 배선 + 넓은 폭: 신호 하나는 느려도 합산 대역폭은 크다. 폭 × 핀 속도 ÷ 8 = GB/s</text></svg><div class="src">자료: 자체 작성</div>
+
+<h2>6-8 재무 연결: 배선 구조가 설비투자 구성을 바꾼다</h2>
+<p>배선 층수가 늘고 재료가 구리와 low-k로 바뀌면 웨이퍼 한 장이 거치는 증착·CMP·식각 단계가 늘어난다. 같은 면적의 칩이라도 공정 세대가 올라갈수록 후공정(Back-end-of-line) 비중이 커져 웨이퍼 원가에서 배선 층이 차지하는 몫이 오른다. HBM은 TSV와 적층, 인터포저 패키징이 추가되어 일반 DRAM보다 원가 구조가 다르며 수율 손실이 적층 수에 따라 누적된다. 이 계산은 26장(칩당 원가)과 27장(설비투자·감가상각)에서 공시 숫자로 이어진다.</p>
+
+<h2>6-9 확인 문제</h2>
+<details><summary>Q1. A = 4µm², d = 20nm, k = 3.9인 평행판 정전용량은?</summary><div>C = 3.9 × 8.854×10⁻¹² × 4×10⁻¹² / 2×10⁻⁸ = 6.9fF. A가 같고 d가 절반이면 2배가 된다.</div></details>
+<details><summary>Q2. 배선 길이가 3배가 되면 리피터가 없는 배선 지연은?</summary><div>L²에 비례하므로 9배다. R과 C가 각각 3배가 되기 때문이다.</div></details>
+<details><summary>Q3. 구리(ρ = 1.68×10⁻⁸)와 알루미늄(2.65×10⁻⁸)의 저항비는? 같은 모양의 배선에서 지연 개선 효과는?</summary><div>1.68/2.65 = 0.63, 저항 37% 감소. 정전용량이 그대로이면 RC도 같은 비율로 줄지만, 구리 배선은 폭이 좁아질수록 표면 산란·장벽층 때문에 유효 비저항이 벌크 값보다 높아진다.</div></details>
+<details><summary>Q4. Z₀ = 50Ω 선 끝에 부하가 25Ω이면 반사 계수는?</summary><div>Γ = (25 − 50)/(25 + 50) = −1/3. 반사파가 반대 부호로 돌아온다. 종단을 50Ω으로 맞추면 0이 된다.</div></details>
+<details><summary>Q5. 핀당 8Gbps, I/O 2,048개의 총 대역폭은?</summary><div>2,048 × 8 / 8 = 2,048GB/s, 약 2TB/s다. 같은 속도에서 I/O가 1,024개이면 절반이다. 폭을 넓힌 것이 신호 무결성 문제를 키우는 이유도 여기에서 나온다.</div></details>
+
+<h2>근거</h2>
+<ol class="foot">
+<li>W. Hayt, J. Buck, Engineering Electromagnetics 9e, McGraw-Hill(2018), 정전계·정전용량·전송선 장</li>
+<li>D. Cheng, Field and Wave Electromagnetics 2e, Addison-Wesley(1989), 전송선 장</li>
+<li>W. Hayt, J. Kemmerly, S. Durbin, Engineering Circuit Analysis 8e, McGraw-Hill(2012)</li>
+<li>N. Weste, D. Harris, CMOS VLSI Design 4e, Pearson(2011), 6장 배선</li>
+<li>서울대 전기정보공학부 430.202B 기초전자기학 및 연습, 430.203A 전자기학</li>
+<li>IBM, Copper interconnects(1997-09-22 발표, CMOS 7S): https://www.ibm.com/history/copper-interconnects</li>
+<li>Intel 90nm 구리 7층·CDO low-k 보도: https://www.anandtech.com/show/964/4, https://sst.semiconductor-digest.com/?p=26158; IITC 2003 논문 "90 nm generation, 300 mm wafer low k ILD/Cu interconnect technology"(IEEE)</li>
+<li>HBM4 I/O 2,048: https://www.anandtech.com/show/21088, https://www.tomshardware.com/tech-industry/sk-hynix-shows-16-hi-hbm4-memory-for-ai-accelerators-48-gb-at-10-gt-s-over-a-2-048-interface</li>
+<li>조회일 2026-12-18. 그래프·표 수치는 예시값과 교재식 계산이며 특정 공정의 측정값이 아니다. 비저항 값은 상온 벌크 값이다. 빌더: tools/semi_book/c06.py</li>
+</ol>
+<div style="margin-top:60px"><div class="nav"><a href="20261218_05장_회로이론_claude.html">← 5장 회로이론 핵심</a><a href="20261218_07장_PN접합_claude.html">7장 PN 접합과 금속-반도체 접촉 →</a></div></div></main></body></html>

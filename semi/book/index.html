@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>반도체 기초학문 노드맵 v1</title><meta name="claude:search" content="반도체 기초 교재 32장의 목차 지도. 국내 대학 반도체 학과 교과과정을 비교하고, 기초 물리·화학·전자기학부터 소자·공정·회로·메모리·원가와 사이클까지 장별 선수 관계를 노드맵으로 보여 준다. 노드를 누르면 장별 교재 페이지가 열린다. 흰 바탕에 빨강 강조, 커리큘럼 지도이자 교과서 목차.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--red:#E2231A;--ink:#111;--g:#666;--lg:#bbb;--line:#ddd}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font-family:'IBM Plex Sans KR','Malgun Gothic',sans-serif;font-size:15px;line-height:1.7}
+main{max-width:1320px;margin:0 auto;padding:48px 32px 96px}
+h1,h2,.big{font-family:'Noto Serif KR',serif;font-weight:700}
+h1{font-size:34px;margin:6px 0 10px;line-height:1.35}
+h2{font-size:23px;margin:64px 0 6px;padding-top:18px;border-top:1px solid var(--ink)}
+.tag{font-size:12px;color:var(--g);letter-spacing:.04em}
+.lead{font-size:18px;max-width:900px}
+.lead b{color:var(--red);font-weight:600}
+.kpis{display:flex;gap:56px;margin:28px 0 8px;flex-wrap:wrap}
+.kpis div{min-width:150px}
+.kpis .big{font-size:40px;line-height:1}
+.kpis small{display:block;color:var(--g);font-size:13px;margin-top:6px}
+ul.sum{padding-left:18px;max-width:950px} ul.sum li{margin:6px 0}
+.src{font-size:12px;color:var(--g);margin-top:6px}
+.controls{margin:14px 0 10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.controls button{font:inherit;font-size:13px;background:#fff;border:1px solid var(--lg);padding:4px 12px;cursor:pointer}
+.controls button.on{border-color:var(--red);color:var(--red)}
+.mapwrap{overflow-x:auto;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#map{position:relative}
+#map svg{position:absolute;left:0;top:0;pointer-events:none}
+.colh{position:absolute;top:10px;font-size:13px;font-weight:600}
+.colh small{display:block;font-weight:400;color:var(--g);font-size:11px}
+.node{position:absolute;width:168px;min-height:50px;padding:5px 8px;border:1px solid var(--lg);background:#fff;font-size:12.5px;line-height:1.35;cursor:pointer;transition:opacity .15s}
+.node .id{font-size:10.5px;color:var(--g)}
+.node:hover{border-color:var(--ink)}
+.node.sel{border:2px solid var(--red)}
+.node.hot{border-color:var(--red)}
+.node.hot .id{color:var(--red)}
+.node.dim{opacity:.28}
+.node .stars{float:right;color:var(--red);font-size:10px;letter-spacing:-1px}
+#detail{margin-top:18px;min-height:150px;display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:28px}
+#detail h3{font-family:'Noto Serif KR',serif;font-size:20px;margin:0 0 4px}
+#detail .k{font-size:12px;color:var(--g);margin-top:10px}
+#detail ul{margin:2px 0;padding-left:16px}
+table{border-collapse:collapse;font-size:13.5px;margin-top:12px}
+th,td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;border-bottom:1px solid var(--ink)}
+table.mx td:not(:first-child){text-align:center}
+tr.core td:first-child{color:var(--red);font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+a{color:var(--ink)}
+.foot{font-size:12.5px;color:var(--g)}
+.foot li{margin:3px 0;word-break:break-all}
+</style></head><body><main>
+
+<div class="tag">내부용 학습 지도 · v1 초안 · 2026-12-18</div>
+<h1>반도체 기초학문 지도: 국내 7개 학과 공통 뼈대 위에 교재 32장 배치</h1>
+<p class="lead">국내 반도체 학과가 공통으로 가르치는 뼈대는 <b>회로이론·전자기학·반도체 소자·전자회로·디지털 설계</b>다. 교재는 이 뼈대에 공정·메모리·패키징을 붙이고, 애널리스트와 재무팀 진로에 맞춰 <b>칩당 원가·설비투자·재고 사이클</b> 3장을 끝에 더했다. 표준 교재와 강의 순서가 바뀌거나 1장 시범 집필에서 분량이 넘치면 장 구성을 다시 나눈다.</p>
+
+<div class="kpis">
+ <div><div class="big">7</div><small>대조한 학과 교과과정<br>(서울대 + 계약학과 6)</small></div>
+ <div><div class="big">32</div><small>교재 장 수(용어 0장·기초 3장·본편 28장)</small></div>
+ <div><div class="big">7</div><small>목차를 끝까지 확보한 표준 교재</small></div>
+ <div><div class="big" style="color:var(--red)">3</div><small>교재가 없어 공시·IR로 쓰는 장<br>(원가·투자·사이클)</small></div>
+</div>
+
+<h2>한눈 요약</h2>
+<ul class="sum">
+<li><b>공통 뼈대.</b> 읽은 7개 학과 모두 반도체 소자·전자회로·디지털 설계를 가르치고, 회로이론·전자기학·신호 및 시스템도 대부분 들어간다. 학과마다 다른 부분은 메모리·패키징·산업 과목의 비중이다.</li>
+<li><b>서울대 기준선.</b> 전기정보공학부 학부는 2학년 기초회로이론·기초전자기학·논리설계(전공필수) → 3학년 반도체소자·양자역학의 응용·아날로그전자회로 → 4학년 나노소자의 기초·디지털집적회로·아날로그 집적회로 순서다. 인공지능반도체 융합전공은 대학원 과정으로, 소자·하드웨어·시스템 설계와 CEO 세미나를 필수로 둔다.</li>
+<li><b>교재 순서.</b> 0장 용어사전과 기초편(B1 물리·B2 화학·B3 전자기학)으로 고교·교양 수준을 메운 뒤, 물리(1~4장)와 회로·전자기(5~6장)를 같이 시작해 MOSFET(9장)에서 만난다. 그 뒤 공정·회로·메모리 갈래로 나뉘고, 마지막 원가·투자·사이클(26~28장)에서 다시 모인다.</li>
+<li><b>재무팀 진로.</b> 삼성전자 DS 재무 직무소개가 적은 기술 접점은 제품별 원가구조 분석·투자 타당성 검토·재고조사다. 그래서 재무 경로는 공정 흐름(12장), 수율(15장), 메모리(22~23장)를 거쳐 26~28장으로 이어진다.</li>
+</ul>
+
+<h2>노드맵: 32장과 선수 관계</h2>
+<div class="tag">장을 누르면 아래에 서울대 과목·표준 교재 장·산업 연결이 나온다. ★은 진로별 중요도(3이 최고).</div>
+<div class="controls">
+ <button data-mode="all" class="on">전체</button>
+ <button data-mode="analyst">애널리스트 경로(★2 이상)</button>
+ <button data-mode="finance">재무팀 경로(★2 이상)</button>
+</div>
+<div class="mapwrap"><div id="map"></div></div>
+<div id="detail"><div class="tag">장을 하나 고르세요.</div></div>
+<div class="src">자료: 서울대, KAIST, 성균관대, 연세대, POSTECH, 고려대, 한양대, 각 교재 출판사</div>
+
+<h2>학과별 공통 과목</h2>
+<div class="tag">붉은 행 = 학과 대부분(최대 1곳 빠짐)에 있는 과목. 칸에 마우스를 올리면 해당 과목 이름이 나온다.</div>
+<table class="mx"><thead><tr><th>과목</th><th>서울대 전기정보</th><th>KAIST 반도체시스템</th><th>성균관대 반도체시스템</th><th>연세대 시스템반도체</th><th>POSTECH 반도체</th><th>고려대 반도체</th><th>한양대 반도체</th><th>학과 수</th></tr></thead><tbody>
+<tr class="core"><td>물리 기초(양자·고체·물리전자)</td><td title="양자역학의 응용 / 전자물리의 기초 / 나노소자 및 양자전송 (전기정보공학부 기 개설) / 고체전자공학의 기초 (전기정보공학부 기 개설)">●</td><td title="물리전자개론">●</td><td title="반도체물리">●</td><td title="고체물리학 / 양자 역학">●</td><td title="반도체를 위한 물리 / 양자 소자 및 컴퓨팅">●</td><td title="Semiconductor Physics">●</td><td title="일반전자물리1 / 일반전자물리2 / 고체전자 / 양자역학">●</td><td>7/7</td></tr>
+<tr class="core"><td>회로이론</td><td title="기초회로이론 및 실험">●</td><td title="회로이론">●</td><td title="기초전기회로실험 / 기초전기회로1 / 기초전기회로2">●</td><td title="회로이론">●</td><td title=""></td><td title="Circuit Theory">●</td><td title="회로이론1 / 회로이론2">●</td><td>6/7</td></tr>
+<tr class="core"><td>전자기학</td><td title="기초전자기학 및 연습 / 전자기학">●</td><td title="전기자기학">●</td><td title="전자기학1 / 전자기학2">●</td><td title="전자기학">●</td><td title="반도체 전자기학개론">●</td><td title="Semiconductor Electromagnetic Theory">●</td><td title="전자기학">●</td><td>7/7</td></tr>
+<tr class="core"><td>신호 및 시스템</td><td title="신호 및 시스템">●</td><td title="신호 및 시스템">●</td><td title="신호와시스템">●</td><td title="신호와 시스템">●</td><td title=""></td><td title="Signal and Systems">●</td><td title="신호와시스템">●</td><td>6/7</td></tr>
+<tr class="core"><td>반도체 소자</td><td title="반도체소자 / 반도체소자특강 (전기정보공학부 기 개설)">●</td><td title="반도체 소자">●</td><td title="반도체소자">●</td><td title="반도체 소자 물리 / 반도체 소자 제작 실험">●</td><td title="반도체 소자 / 반도체 소자I / 반도체소자II">●</td><td title="Semiconductor Devices I / Semiconductor Devices II">●</td><td title="반도체소자 (2학년 2학기 위치) / 반도체소자 (3학년 1학기 위치) / 메모리반도체소자 / 반도체소자 (3학년 2학기 위치) / 시스템반도체소자">●</td><td>7/7</td></tr>
+<tr class="core"><td>반도체 공정</td><td title="반도체공정 (전기정보공학부 기 개설, 대학원 과목) / 반도체미세공정 (전기정보공학부 기 개설) / MEMS공정 및 설계 (전기정보공학부 기 개설)">●</td><td title=""></td><td title="반도체공정">●</td><td title="반도체공정론 / 반도체공정및소자모델링실험">●</td><td title="반도체집적공정개론I / 반도체집적공정개론II / 메모리 소자/공정">●</td><td title="Integrated Circuit Fabrication Process">●</td><td title="반도체회로공정 / 공정실험 / 설계 및 공정">●</td><td>6/7</td></tr>
+<tr class="core"><td>전자회로(아날로그 기초)</td><td title="기초전자회로 및 실험 / 아날로그전자회로">●</td><td title="전자회로">●</td><td title="마이크로전자회로실험 / 마이크로전자회로1 / 마이크로전자회로2 / 전기전자회로개론">●</td><td title="전자회로1 / 전자회로2 / 전자회로설계 및 실험">●</td><td title="반도체 회로의 이해 / 반도체 전자회로II">●</td><td title="Electronic Circuits I / Electronic Circuits II">●</td><td title="전자회로 (OCR &#x27;전자회뢰&#x27;, 번호 판독 불가) / 전자회로2">●</td><td>7/7</td></tr>
+<tr class="core"><td>디지털 논리·시스템 설계</td><td title="논리설계 및 실험 / 디지털 시스템 설계 및 실험">●</td><td title="디지털 시스템 / 고급 디지털 시스템 설계">●</td><td title="디지털시스템설계">●</td><td title="기초디지털논리회로 / 디지털설계및실험">●</td><td title=""></td><td title="Digital System Design">●</td><td title="디지털논리설계">●</td><td>6/7</td></tr>
+<tr class="core"><td>디지털 집적회로·VLSI</td><td title="디지털집적회로">●</td><td title=""></td><td title="디지털집적회로설계">●</td><td title="디지털 집적회로 설계">●</td><td title="초집적회로설계 / 풀커스텀 집적회로">●</td><td title="Digital Integrated Circuit / VLSI Design">●</td><td title="VLSI공학">●</td><td>6/7</td></tr>
+<tr><td>아날로그 집적회로</td><td title="아날로그 집적회로 / 아날로그집적회로 (전기정보공학부 기 개설, 대학원)">●</td><td title=""></td><td title="아날로그집적회로설계">●</td><td title="아날로그 집적회로 설계">●</td><td title="RF/아날로그 회로 설계">●</td><td title="Analog Integrated Circuit Design">●</td><td title=""></td><td>5/7</td></tr>
+<tr class="core"><td>컴퓨터 구조</td><td title="컴퓨터조직론">●</td><td title=""></td><td title="컴퓨터아키텍처설계">●</td><td title="MPU설계 / 컴퓨터구조론 / MPU설계실험">●</td><td title="컴퓨터 구조 설계">●</td><td title="Microprocessor">●</td><td title="컴퓨터구조">●</td><td>6/7</td></tr>
+<tr><td>메모리</td><td title=""></td><td title=""></td><td title="스토리지아키텍처">●</td><td title="메모리 소자">●</td><td title="메모리 소자/공정">●</td><td title="Design and Simulation of Memory Devices / Design and Simulation of Non-Memory Devices / Understanding of Memory Device Technology / Memory Devices for Information Technology">●</td><td title="메모리반도체소자">●</td><td>5/7</td></tr>
+<tr><td>패키징·테스트</td><td title=""></td><td title=""></td><td title=""></td><td title=""></td><td title="BEOL/패키징 / 반도체 테스트 및 신뢰성">●</td><td title=""></td><td title=""></td><td>1/7</td></tr>
+<tr><td>산업·경영</td><td title=""></td><td title=""></td><td title=""></td><td title=""></td><td title="반도체 지적재산권 / 반도체 산업 경영 세미나">●</td><td title="Semiconductor Leadership and Social Role">●</td><td title="테크노경영학(스타트업종합설계)">●</td><td>3/7</td></tr>
+</tbody></table>
+<div class="src">자료: 각 학과 홈페이지 교과과정(2026-12-18 조회)</div>
+
+<h2>장별 표준 교재</h2>
+<div class="two">
+<table><thead><tr><th>교재</th><th>쓰는 장</th><th>목차</th></tr></thead><tbody>
+<tr><td>Neamen, Semiconductor Physics and Devices 4e</td><td>1~4, 7~11</td><td>확보(15장)</td></tr>
+<tr><td>Hu, Modern Semiconductor Devices for ICs</td><td>3~4, 7~10, 12</td><td>확보(8장), 저자 공개</td></tr>
+<tr><td>Streetman·Banerjee, Solid State Electronic Devices 7e</td><td>1, 10~11</td><td>확보(10장)</td></tr>
+<tr><td>Hayt·Kemmerly·Durbin, Engineering Circuit Analysis</td><td>5</td><td>확보(17장, 10판)</td></tr>
+<tr><td>Razavi, Fundamentals of Microelectronics 3e</td><td>9, 18</td><td>확보(17장)</td></tr>
+<tr><td>Razavi, Design of Analog CMOS ICs 2e</td><td>10, 19</td><td>확보(19장)</td></tr>
+<tr><td>Weste·Harris, CMOS VLSI Design 4e</td><td>15~17, 21, 25</td><td>확보(15장)</td></tr>
+</tbody></table>
+<table><thead><tr><th>교재</th><th>쓰는 장</th><th>목차</th></tr></thead><tbody>
+<tr><td>Patterson·Hennessy, Computer Organization and Design RISC-V 2e</td><td>20</td><td>확보(6장)</td></tr>
+<tr><td>Keeth·Baker, DRAM Circuit Design 2e</td><td>22, 24</td><td>일부(검색 결과 기준)</td></tr>
+<tr><td>May·Sze, Fundamentals of Semiconductor Fabrication</td><td>13~14</td><td>일부</td></tr>
+<tr><td>Quirk·Serda, Semiconductor Manufacturing Technology</td><td>12, 15</td><td>일부</td></tr>
+<tr><td>Tummala, Fundamentals of Microsystems Packaging</td><td>24~25</td><td>일부</td></tr>
+<tr><td>Sedra·Smith 8e, Plummer·Deal·Griffin, Cheng, Micheloni</td><td>6, 12, 18, 23</td><td>못 구함</td></tr>
+</tbody></table>
+</div>
+<div class="src">자료: McGraw-Hill, Pearson, 저자 웹페이지, MIT OCW, Purdue nanoHUB</div>
+
+<h2>한계·확인 못 한 것</h2>
+<ul class="sum">
+<li>학과 교과과정은 홈페이지와 공개 파일(POSTECH 2026 교과과정 PDF, 연세대 졸업요건 PDF·xlsx, 한양대 과목표 그림)로 읽었다. 한양대는 그림을 로컬 OCR로 읽어 과목 이름 오탈자를 고쳤고, 일부 학기 배치는 추정이다.</li>
+<li>공통 과목 표는 과목 이름을 키워드로 맞춘 결과다(예: '공정'이 들어가면 반도체 공정으로 셈). 이름이 다르고 내용이 같은 과목은 빠질 수 있다.</li>
+<li>서울대 학부 과목 설명은 수집 도구가 요약한 것이라 원문이 아니다. 한글·영문 페이지에서 과목 코드가 다른 과목이 3개 있다.</li>
+<li>교재 목차 18권 중 7권만 끝까지 확인했다. Sedra·Smith, Plummer, Cheng, NAND 교재 목차는 아직 없다.</li>
+<li>재무 직무 요건은 삼성전자 DS 직무소개와 SK하이닉스 뉴스룸 인터뷰까지만 봤다. SK하이닉스 채용 사이트는 접속되지 않았다.</li>
+<li>★ 중요도는 Claude 판단이다. 근거는 재무 직무소개의 기술 접점과 '반도체는 기술·로드맵 먼저'라는 사용자 견해다.</li>
+</ul>
+
+<h2>다음 할 일·질문</h2>
+<ul class="sum">
+<li><b>시범 집필 후보는 9장 MOSFET이다.</b> 교재의 핵심 식이 있고, 앞 장(밴드·PN·MOS)과 뒤 장(GAA·DRAM·원가)이 모두 여기에 걸린다. 시범 장으로 분량과 양식을 확정한 뒤 1장부터 순서대로 쓴다.</li>
+
+<li>Sedra·Smith, Plummer, NAND 교재 목차는 국내 서점(YES24·교보) 번역본 페이지에서 다시 찾는다.</li>
+</ul>
+
+<h2>근거</h2>
+<ol class="foot">
+<li>서울대 전기정보공학부 학부 교과과정: https://ece.snu.ac.kr/academics/undergraduate/curriculum (2026-12-18 조회)</li>
+<li>서울대 전기정보공학부 대학원 교과과정(반도체 분야): https://ece.snu.ac.kr/en/academics/graduate/curriculum</li>
+<li>서울대 인공지능반도체 융합전공 교과목: https://imais.snu.ac.kr/subjects/</li>
+<li>KAIST 반도체시스템공학과: https://sse.kaist.ac.kr/education-curriculum/</li>
+<li>성균관대 반도체시스템공학과: https://skb.skku.edu/semi/curriculum/under_curriculum.do</li>
+<li>연세대 시스템반도체공학과: https://system.yonsei.ac.kr/sub2_1_c.php</li>
+<li>POSTECH 반도체공학과: https://semi.postech.ac.kr/semi/department/curriculum.do</li>
+<li>고려대 반도체공학과: https://se.korea.ac.kr/eng/sub03/sub03_2.html</li>
+<li>한양대 반도체공학과 과목표(그림, OCR): https://semi.hanyang.ac.kr/education/subject.php · POSTECH 2026 학부 교과과정 PDF · 연세대 시스템반도체공학과 졸업요건 PDF·xlsx(2026-12-18 내려받음, output/semi_curriculum/downloads/)</li>
+<li>MIT OCW 6.012 Microelectronic Devices and Circuits(2009), Purdue ECE 606(nanoHUB)</li>
+<li>삼성전자 DS 경영지원(재무) 직무소개(samsung-dsrecruit.com), SK하이닉스 뉴스룸 경영분석 인터뷰(2025-03-10)</li>
+<li>원자료·수집 결과: output/semi_curriculum/research/*.json, 장 구성 원본: output/semi_curriculum/map.json</li>
+</ol>
+
+</main>
+<script>
+const D={"parts": [{"id": "P0", "name": "기초편·용어", "en": "Basics & Glossary"}, {"id": "P1", "name": "물리 기초", "en": "Physics Foundations"}, {"id": "P2", "name": "전기 기초", "en": "Circuits & Fields"}, {"id": "P3", "name": "소자", "en": "Devices"}, {"id": "P4", "name": "공정", "en": "Fabrication"}, {"id": "P5", "name": "회로", "en": "Circuits"}, {"id": "P6", "name": "시스템·메모리·패키징", "en": "Systems, Memory, Packaging"}, {"id": "P7", "name": "산업·재무", "en": "Industry & Finance"}], "chapters": [{"id": "C00", "part": "P0", "title": "용어사전", "en": "Glossary", "slug": "용어사전", "file": "20261218_00장_용어사전_claude.html", "goal": "전 장의 용어를 한글(English)·뜻·나오는 장·산업 함의로 한 곳에", "prereq": [], "snu": [], "other": [], "books": ["기존 반도체 용어집(2026-11-03)"], "industry": "", "finance": "", "pri": {"analyst": 3, "finance": 3}}, {"id": "B1", "part": "P0", "title": "기초 물리: 에너지·파동·빛·열", "en": "Basic Physics", "slug": "기초물리", "file": "20261218_기초B1_물리_claude.html", "goal": "단위·에너지·파동·광자 에너지·열과 확산을 고교~교양 수준으로", "prereq": [], "snu": [], "other": ["연세대 공학 물리학 및 실험", "POSTECH 일반물리I/II"], "books": ["대학 일반물리 교재 일반"], "industry": "EUV 13.5nm 빛의 광자 에너지", "finance": "", "pri": {"analyst": 2, "finance": 1}}, {"id": "B2", "part": "P0", "title": "기초 화학: 원자·결합·반응·플라즈마", "en": "Basic Chemistry", "slug": "기초화학", "file": "20261218_기초B2_화학_claude.html", "goal": "주기율표 4족 실리콘, 공유결합, 도펀트, 산화·식각 반응, 기체·진공·플라즈마", "prereq": [], "snu": [], "other": ["연세대 공학 화학 및 실험", "POSTECH 일반화학I"], "books": ["대학 일반화학 교재 일반"], "industry": "특수가스·전구체·식각액 소재 업체", "finance": "", "pri": {"analyst": 2, "finance": 1}}, {"id": "B3", "part": "P0", "title": "기초 전자기학: 전하·전기장·전류·자기", "en": "Basic Electricity & Magnetism", "slug": "기초전자기", "file": "20261218_기초B3_전자기_claude.html", "goal": "전하·쿨롱 힘·전기장·전위·전류·옴의 법칙·축전기·전력·자기장과 유도", "prereq": ["B1"], "snu": [], "other": ["POSTECH 일반물리II"], "books": ["대학 일반물리 교재(전자기 단원)"], "industry": "전력 = 전압×전류, 칩 전력의 출발점", "finance": "", "pri": {"analyst": 2, "finance": 1}}, {"id": "C01", "part": "P1", "title": "결정과 실리콘 웨이퍼", "en": "Crystal Structure & Silicon", "goal": "왜 실리콘 단결정인가, 격자·면 방위·도핑의 출발점", "prereq": ["B2"], "snu": ["430.326 양자역학의 응용(일부)"], "other": ["SKKU 반도체전자재료", "KAIST 물리전자개론"], "books": ["Neamen 4e 1장", "Streetman 7e 1장", "Purdue ECE606 1주"], "industry": "웨이퍼 업체(SUMCO·SK실트론), 300mm 표준", "finance": "웨이퍼는 원재료비 항목", "pri": {"analyst": 2, "finance": 1}, "slug": "결정과_실리콘", "file": "20261218_01장_결정과_실리콘_claude.html"}, {"id": "C02", "part": "P1", "title": "양자역학 최소한", "en": "Minimum Quantum Mechanics", "goal": "파동함수·양자화·터널링을 소자 이해에 필요한 만큼만", "prereq": ["C01", "B1"], "snu": ["430.326 양자역학의 응용"], "other": [], "books": ["Neamen 4e 2장", "Griffiths 3e 1~2장", "Purdue ECE606 2~3주"], "industry": "터널링 누설이 미세화 한계를 만드는 이유", "finance": "", "pri": {"analyst": 1, "finance": 0}, "slug": "양자역학", "file": "20261218_02장_양자역학_claude.html"}, {"id": "C03", "part": "P1", "title": "에너지 밴드와 전자·정공", "en": "Energy Bands & Carriers", "goal": "밴드갭·페르미 준위·도핑으로 전도도를 조절하는 원리", "prereq": ["C02"], "snu": ["430.312 반도체소자", "430.531 고체전자공학의 기초(대학원)"], "other": ["SKKU 고체전자물리", "KAIST 물리전자개론"], "books": ["Neamen 4e 3~4장", "Hu 1장", "MIT 6.012 L2"], "industry": "SiC·GaN 같은 넓은 밴드갭 전력반도체", "finance": "", "pri": {"analyst": 3, "finance": 1}, "slug": "에너지밴드", "file": "20261218_03장_에너지밴드_claude.html"}, {"id": "C04", "part": "P1", "title": "전하 운반: 드리프트·확산·재결합", "en": "Carrier Transport", "goal": "전류가 흐르는 두 방식과 이동도, 소자 속도의 뿌리", "prereq": ["C03"], "snu": ["430.312 반도체소자"], "other": [], "books": ["Neamen 4e 5~6장", "Hu 2장", "MIT 6.012 L3"], "industry": "이동도 개선(스트레인 실리콘, SiGe 채널)", "finance": "", "pri": {"analyst": 2, "finance": 0}, "slug": "전하운반", "file": "20261218_04장_전하운반_claude.html"}, {"id": "C05", "part": "P2", "title": "회로이론 핵심", "en": "Circuit Theory Essentials", "goal": "KVL·KCL, RC 시간상수, 주파수 응답, 연산증폭기", "prereq": ["B3"], "snu": ["430.213A 기초회로이론 및 실험(전필)"], "other": ["KAIST 회로이론(전필)"], "books": ["Hayt·Kemmerly·Durbin 1~10장, 15장"], "industry": "RC 지연이 칩 속도와 전력을 정하는 방식", "finance": "", "pri": {"analyst": 2, "finance": 1}, "slug": "회로이론", "file": "20261218_05장_회로이론_claude.html"}, {"id": "C06", "part": "P2", "title": "전자기학 핵심", "en": "Electromagnetics Essentials", "goal": "전계·정전용량·배선 기생 성분, 고속 신호의 전송선", "prereq": ["C05"], "snu": ["430.202B 기초전자기학 및 연습(전필)", "430.203A 전자기학"], "other": ["KAIST 전기자기학(전필)"], "books": ["Cheng 또는 Hayt·Buck (목차 미확보)"], "industry": "HBM·고속 인터페이스의 신호 무결성", "finance": "", "pri": {"analyst": 1, "finance": 0}, "slug": "전자기학", "file": "20261218_06장_전자기학_claude.html"}, {"id": "C07", "part": "P3", "title": "PN 접합과 금속-반도체 접촉", "en": "PN & Metal-Semiconductor Junctions", "goal": "공핍층·내부 전위·다이오드 전류식, 쇼트키·옴 접촉", "prereq": ["C04"], "snu": ["430.312 반도체소자"], "other": ["SKKU 반도체공학"], "books": ["Neamen 4e 7~9장", "Hu 4장", "MIT 6.012 L4~5"], "industry": "콘택 저항이 미세 공정 성능을 깎는 문제", "finance": "", "pri": {"analyst": 2, "finance": 0}, "slug": "PN접합", "file": "20261218_07장_PN접합_claude.html"}, {"id": "C08", "part": "P3", "title": "MOS 커패시터", "en": "MOS Capacitor", "goal": "축적·공핍·반전, 문턱전압, 게이트 산화막", "prereq": ["C07", "C06"], "snu": ["430.312 반도체소자"], "other": [], "books": ["Hu 5장", "Neamen 4e 10장", "MIT 6.012 L6~7"], "industry": "High-k 메탈게이트, 산화막 두께 한계", "finance": "", "pri": {"analyst": 3, "finance": 1}, "slug": "MOS커패시터", "file": "20261218_08장_MOS커패시터_claude.html"}, {"id": "C09", "part": "P3", "title": "MOSFET 동작과 전류식", "en": "MOSFET Operation", "goal": "선형·포화 영역 전류식 유도, 소신호 모델 — 이 교재의 핵심 식", "prereq": ["C08"], "snu": ["430.312 반도체소자", "430.806A 반도체성질 및 소자(대학원)"], "other": ["SKKU 반도체소자설계"], "books": ["Hu 6장", "Neamen 4e 10~11장", "Razavi 기초 6장", "MIT 6.012 L8~10"], "industry": "모든 로직·메모리의 기본 단위", "finance": "", "pri": {"analyst": 3, "finance": 2}, "file": "20261218_09장_MOSFET_claude.html", "slug": "MOSFET"}, {"id": "C10", "part": "P3", "title": "스케일링과 한계: FinFET에서 GAA까지", "en": "Scaling, Leakage, FinFET, GAA", "goal": "단채널 효과·누설·전력 벽, 구조 전환의 이유", "prereq": ["C09"], "snu": ["430.421A 나노소자의 기초", "430.811A 나노소자 및 양자전송(대학원)"], "other": ["SKKU 나노소자공학"], "books": ["Hu 7장", "Razavi 아날로그 17장", "Streetman 7e 10장"], "industry": "TSMC·삼성 GAA 경쟁, 공정 노드 명칭의 실체", "finance": "노드 전환 = 장비 교체 투자", "pri": {"analyst": 3, "finance": 2}, "slug": "스케일링_GAA", "file": "20261218_10장_스케일링_GAA_claude.html"}, {"id": "C11", "part": "P3", "title": "BJT·전력·광소자 개관", "en": "BJT, Power & Optical Devices", "goal": "MOSFET 밖의 소자를 지도 수준으로", "prereq": ["C07"], "snu": ["430.423 광전자공학", "430.442 전력전자공학"], "other": ["SKKU 광전자공학"], "books": ["Neamen 4e 12~15장", "Streetman 7e 7~8장"], "industry": "전력반도체(SiC)·이미지센서·실리콘 포토닉스", "finance": "", "pri": {"analyst": 1, "finance": 0}, "slug": "BJT_전력_광소자", "file": "20261218_11장_BJT_전력_광소자_claude.html"}, {"id": "C12", "part": "P4", "title": "공정 흐름 한눈에", "en": "Process Flow Overview", "goal": "웨이퍼 투입부터 패키징까지 FEOL·BEOL 순서와 클린룸", "prereq": ["C09"], "snu": ["430.803A 반도체공정(대학원)", "M2608.002500 마이크로시스템 기술개론"], "other": ["SKKU 반도체공정기술"], "books": ["Hu 3장", "Plummer·Deal·Griffin (목차 미확보)", "Quirk·Serda 1~5장"], "industry": "8대 공정과 장비사 지도(기존 장비 분류 연결)", "finance": "공정 단계 수 = 사이클 타임·원가", "pri": {"analyst": 3, "finance": 3}, "slug": "공정흐름", "file": "20261218_12장_공정흐름_claude.html"}, {"id": "C13", "part": "P4", "title": "리소그래피", "en": "Lithography", "goal": "해상도 식, DUV·멀티패터닝·EUV·High-NA", "prereq": ["C12"], "snu": ["430.805 반도체미세공정"], "other": [], "books": ["May·Sze 4장"], "industry": "ASML 독점, 포토레지스트·마스크·펠리클", "finance": "EUV 1대 가격과 감가상각 부담", "pri": {"analyst": 3, "finance": 2}, "slug": "리소그래피", "file": "20261218_13장_리소그래피_claude.html"}, {"id": "C14", "part": "P4", "title": "식각·증착·산화·이온주입", "en": "Etch, Deposition, Oxidation, Implant", "goal": "패턴을 만들고 쌓는 공정, ALD·고종횡비 식각", "prereq": ["C12"], "snu": ["430.805 반도체미세공정"], "other": [], "books": ["May·Sze 3·5~8장"], "industry": "3D NAND·GAA가 식각·증착 수요를 늘리는 구조", "finance": "", "pri": {"analyst": 3, "finance": 1}, "slug": "식각_증착", "file": "20261218_14장_식각_증착_claude.html"}, {"id": "C15", "part": "P4", "title": "배선·CMP·계측과 수율", "en": "Interconnect, CMP, Metrology & Yield", "goal": "구리 배선, 평탄화, 결함 검사, 수율 모델", "prereq": ["C13", "C14"], "snu": [], "other": [], "books": ["Weste·Harris 4e 6장", "Quirk·Serda (목차 일부)"], "industry": "검사·계측 장비(KLA 등), 후면전력공급(BSPDN)", "finance": "수율이 칩당 원가를 정하는 식", "pri": {"analyst": 3, "finance": 3}, "slug": "배선_CMP_수율", "file": "20261218_15장_배선_CMP_수율_claude.html"}, {"id": "C16", "part": "P5", "title": "디지털 논리와 CMOS 게이트", "en": "Digital Logic & CMOS Gates", "goal": "불 대수, 인버터·NAND·플립플롭을 트랜지스터로", "prereq": ["C09", "C05"], "snu": ["430.201A 논리설계 및 실험(전필)"], "other": ["SKKU 논리회로", "SKKU 디지털시스템"], "books": ["Harris·Harris RISC-V판", "Weste·Harris 4e 1·9~10장"], "industry": "표준 셀과 IP 사업(Arm 등)", "finance": "", "pri": {"analyst": 2, "finance": 0}, "slug": "CMOS게이트", "file": "20261218_16장_CMOS게이트_claude.html"}, {"id": "C17", "part": "P5", "title": "디지털 집적회로: 지연·전력·배선", "en": "Digital ICs: Delay, Power, Wires", "goal": "성능·전력·면적(PPA)이 서로 맞바뀌는 구조", "prereq": ["C16", "C10"], "snu": ["430.424B 디지털집적회로"], "other": ["SKKU SOC설계및실습"], "books": ["Weste·Harris 4e 4~6장", "Rabaey 2e (목차 일부)"], "industry": "공정 노드별 PPA 비교 읽는 법", "finance": "", "pri": {"analyst": 2, "finance": 0}, "slug": "디지털IC", "file": "20261218_17장_디지털IC_claude.html"}, {"id": "C18", "part": "P5", "title": "아날로그 회로 기초", "en": "Analog Circuit Basics", "goal": "증폭기·전류거울·차동쌍·주파수 응답", "prereq": ["C09", "C05"], "snu": ["430.207B 기초전자회로 및 실험(전필)", "430.301C 아날로그전자회로"], "other": [], "books": ["Razavi 기초 3e 7~12장", "Sedra·Smith 8e (목차 미확보)"], "industry": "전력관리칩(PMIC)·센서 신호처리", "finance": "", "pri": {"analyst": 1, "finance": 0}, "slug": "아날로그기초", "file": "20261218_18장_아날로그기초_claude.html"}, {"id": "C19", "part": "P5", "title": "아날로그·혼성신호 IC", "en": "Analog & Mixed-Signal ICs", "goal": "잡음·ADC·PLL·고속 입출력", "prereq": ["C18"], "snu": ["M2608.001800 아날로그 집적회로", "430.535B 아날로그집적회로(대학원)"], "other": [], "books": ["Razavi 아날로그 2e 7·13·15~16장"], "industry": "SerDes·HBM PHY·인터페이스 IP", "finance": "", "pri": {"analyst": 1, "finance": 0}, "slug": "혼성신호IC", "file": "20261218_19장_혼성신호IC_claude.html"}, {"id": "C20", "part": "P6", "title": "컴퓨터 구조와 메모리 계층", "en": "Computer Architecture & Memory Hierarchy", "goal": "CPU·GPU, 캐시·DRAM·스토리지 계층, 메모리 벽", "prereq": ["C16"], "snu": ["430.322 컴퓨터조직론"], "other": [], "books": ["Patterson·Hennessy RISC-V 2e 1~6장"], "industry": "AI 서버가 메모리 수요를 키우는 이유", "finance": "", "pri": {"analyst": 3, "finance": 2}, "slug": "컴퓨터구조", "file": "20261218_20장_컴퓨터구조_claude.html"}, {"id": "C21", "part": "P6", "title": "AI 반도체와 설계 생태계", "en": "AI Accelerators & Design Ecosystem", "goal": "NPU·GPU 가속기, EDA·IP·팹리스·파운드리 분업", "prereq": ["C20", "C17"], "snu": ["M3673.000600 인공지능반도체 하드웨어 설계", "M3673.000900 LLM 가속기 설계"], "other": ["SKKU 최신반도체설계기술"], "books": ["Weste·Harris 4e 14장", "서울대 인공지능반도체 융합전공 과목 목록"], "industry": "엔비디아·자체 칩(ASIC)·국내 NPU 업체", "finance": "", "pri": {"analyst": 3, "finance": 1}, "slug": "AI반도체", "file": "20261218_21장_AI반도체_claude.html"}, {"id": "C22", "part": "P6", "title": "DRAM", "en": "DRAM", "goal": "1T1C 셀, 리프레시, 셀 어레이와 주변 회로, 미세화 한계", "prereq": ["C09", "C20"], "snu": ["M3673.000800 인공지능반도체 특강(메모리)"], "other": ["SKKU 메모리반도체설계"], "books": ["Keeth·Baker 2e 1~14장(목록 일부 확인)"], "industry": "3사 과점, DDR5·LPDDR, 1c 공정·3D DRAM", "finance": "비트 성장·ASP가 매출을 정하는 식", "pri": {"analyst": 3, "finance": 3}, "slug": "DRAM", "file": "20261218_22장_DRAM_claude.html"}, {"id": "C23", "part": "P6", "title": "NAND 플래시와 SSD", "en": "NAND Flash & SSD", "goal": "플로팅게이트·CTF, 3D 적층, 셀당 비트(TLC·QLC)", "prereq": ["C09", "C14"], "snu": [], "other": ["SKKU 메모리반도체설계"], "books": ["Micheloni 'Inside NAND Flash Memories' (목차 미확보)"], "industry": "적층 단수 경쟁, 기업용 SSD", "finance": "적층 단수와 웨이퍼당 비트", "pri": {"analyst": 3, "finance": 2}, "slug": "NAND", "file": "20261218_23장_NAND_claude.html"}, {"id": "C24", "part": "P6", "title": "HBM과 첨단 패키징", "en": "HBM & Advanced Packaging", "goal": "TSV·하이브리드 본딩·2.5D(CoWoS)·칩렛", "prereq": ["C22", "C15"], "snu": [], "other": ["SKKU 고속패키지및인터커넥트설계"], "books": ["Tummala 7~10장(목록 일부)", "Keeth·Baker 7~8장"], "industry": "HBM 세대 경쟁, TC본더·후공정 장비", "finance": "후공정 투자 증가와 수율", "pri": {"analyst": 3, "finance": 2}, "slug": "HBM_패키징", "file": "20261218_24장_HBM_패키징_claude.html"}, {"id": "C25", "part": "P6", "title": "테스트·신뢰성", "en": "Test & Reliability", "goal": "웨이퍼 테스트·최종 테스트, 번인, 불량 분석", "prereq": ["C24"], "snu": ["M3673.000700 품질성능평가시험 플랫폼 설계"], "other": [], "books": ["Weste·Harris 4e 15장", "Tummala 19장"], "industry": "프로브카드·테스터·소켓 업체", "finance": "테스트 원가와 출하 수율", "pri": {"analyst": 2, "finance": 1}, "slug": "테스트_신뢰성", "file": "20261218_25장_테스트_신뢰성_claude.html"}, {"id": "C26", "part": "P7", "title": "칩당 원가: 다이 수·수율·웨이퍼 원가", "en": "Cost per Die", "goal": "웨이퍼 원가 ÷ (다이 수 × 수율), 미세화가 원가를 낮추는 조건", "prereq": ["C15", "C22"], "snu": ["M3673.000200 반도체 CEO 세미나"], "other": ["SKKU 글로벌테크노경영"], "books": ["(교재 없음 — 공시·IR·업계 자료로 구성)"], "industry": "공정 전환 원가 절감과 비트 그로스", "finance": "제품별 원가구조 분석(삼성 DS 재무 직무)", "pri": {"analyst": 3, "finance": 3}, "slug": "칩당원가", "file": "20261218_26장_칩당원가_claude.html"}, {"id": "C27", "part": "P7", "title": "설비투자·감가상각·가동률", "en": "CAPEX, Depreciation, Utilization", "goal": "팹 투자 규모, 장비 내용연수, 가동률과 이익의 레버리지", "prereq": ["C26", "C12"], "snu": [], "other": [], "books": ["(교재 없음 — 사업보고서·장비사 수주 자료)"], "industry": "메모리 사이클과 장비 수주의 시차", "finance": "투자 타당성 검토(삼성 DS 재무 직무)", "pri": {"analyst": 3, "finance": 3}, "slug": "설비투자", "file": "20261218_27장_설비투자_claude.html"}, {"id": "C28", "part": "P7", "title": "가격·재고 사이클과 밸류체인", "en": "Price & Inventory Cycle, Value Chain", "goal": "메모리 가격·재고 사이클, 재고평가, 팹리스·파운드리·IDM·장비·소재 지도", "prereq": ["C27", "C21", "C23", "C24"], "snu": [], "other": [], "books": ["(교재 없음 — 기존 반도체 용어집·장비 분류·3Q26 리뷰 연결)"], "industry": "PBR 밴드와 사이클 위치, 고객 재고", "finance": "재고평가손실·재고조사(삼성 DS 재무 직무)", "pri": {"analyst": 3, "finance": 3}, "slug": "사이클_밸류체인", "file": "20261218_28장_사이클_밸류체인_claude.html"}]};
+function lab(i){return i.startsWith('B')?'기초 '+i:(+i.slice(1))+'장';}
+const W=176,H=62,GX=190,TOP=58;
+const map=document.getElementById('map');
+const pos={};let maxRows=0;
+D.parts.forEach((p,i)=>{
+  const h=document.createElement('div');h.className='colh';h.style.left=(10+i*GX)+'px';
+  h.innerHTML=p.name+'<small>'+p.en+'</small>';map.appendChild(h);
+  const cs=D.chapters.filter(c=>c.part===p.id);maxRows=Math.max(maxRows,cs.length);
+  cs.forEach((c,j)=>{pos[c.id]={x:10+i*GX,y:TOP+j*(H+14)};});
+});
+const width=10+D.parts.length*GX, height=TOP+maxRows*(H+14)+10;
+map.style.width=width+'px';map.style.height=height+'px';
+const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+svg.setAttribute('width',width);svg.setAttribute('height',height);map.appendChild(svg);
+const edges=[];
+D.chapters.forEach(c=>c.prereq.forEach(p=>{
+  const a=pos[p],b=pos[c.id];let d;
+  if(a.x===b.x){const x=a.x+W-14;d=`M${x},${a.y+H/2} C${x+26},${a.y+H/2} ${x+26},${b.y+H/2} ${x},${b.y+H/2}`;}
+  else{const x1=a.x+W-8,y1=a.y+H/2,x2=b.x,y2=b.y+H/2,mx=(x1+x2)/2;d=`M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`;}
+  const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+  path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke','#c8c8c8');path.setAttribute('stroke-width','1.2');
+  svg.appendChild(path);edges.push({from:p,to:c.id,el:path});
+}));
+const nodes={};
+D.chapters.forEach(c=>{
+  const n=document.createElement('div');n.className='node';n.style.left=pos[c.id].x+'px';n.style.top=pos[c.id].y+'px';n.style.width=(W-8)+'px';
+  n.innerHTML=(c.file?'<span style="position:absolute;right:6px;bottom:4px;font-size:10px;color:#E2231A">본문</span>':'')+`<span class="stars" title="애널 ${c.pri.analyst} · 재무 ${c.pri.finance}"></span><div class="id">${lab(c.id)}</div>${c.title}`;
+  n.onclick=()=>select(c.id);map.appendChild(n);nodes[c.id]=n;
+});
+let mode='all',cur=null;
+function li(a){return a&&a.length?'<ul>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'<div class="tag">—</div>';}
+function select(id){
+  cur=id;const c=D.chapters.find(x=>x.id===id);
+  Object.values(nodes).forEach(n=>n.classList.remove('sel'));nodes[id].classList.add('sel');
+  const pre=c.prereq.map(p=>lab(p)+' '+D.chapters.find(x=>x.id===p).title);
+  const post=D.chapters.filter(x=>x.prereq.includes(id)).map(x=>lab(x.id)+' '+x.title);
+  edges.forEach(e=>{const on=e.to===id||e.from===id;e.el.setAttribute('stroke',on?'#E2231A':'#c8c8c8');e.el.setAttribute('stroke-width',on?'2':'1.2');});
+  document.getElementById('detail').innerHTML=`
+   <div><div class="tag">${lab(id)} · ${c.en}</div><h3>${c.title}</h3><div>${c.goal}</div>${c.file?'<div style="margin-top:6px"><a href="'+c.file+'" style="color:#E2231A">본문 열기 →</a></div>':''}
+    <div class="k">먼저 볼 장</div>${li(pre)}<div class="k">이어지는 장</div>${li(post)}</div>
+   <div><div class="k">서울대 과목</div>${li(c.snu)}<div class="k">다른 학과 과목</div>${li(c.other)}<div class="k">표준 교재·강의</div>${li(c.books)}</div>
+   <div><div class="k">산업 연결(애널리스트 ★${c.pri.analyst})</div><div>${c.industry||'—'}</div>
+    <div class="k">재무 연결(재무팀 ★${c.pri.finance})</div><div>${c.finance||'—'}</div></div>`;
+}
+function paint(){
+  D.chapters.forEach(c=>{
+    const n=nodes[c.id];const s=n.querySelector('.stars');
+    const v=mode==='finance'?c.pri.finance:c.pri.analyst;
+    s.textContent=mode==='all'?'':'★'.repeat(v);
+    n.classList.toggle('dim',mode!=='all'&&v<2);n.classList.toggle('hot',mode!=='all'&&v>=3);
+  });
+}
+document.querySelectorAll('.controls button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.controls button').forEach(x=>x.classList.remove('on'));b.classList.add('on');mode=b.dataset.mode;paint();
+});
+paint();select('C09');
+</script></body></html>

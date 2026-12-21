@@ -1,0 +1,141 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>5장 회로이론 핵심 — 반도체 기초 교재</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet"><style>
+:root{--red:#E2231A;--ink:#111;--g:#666;--line:#ddd}
+body{margin:0;background:#fff;color:var(--ink);font-family:'IBM Plex Sans KR','Malgun Gothic',sans-serif;font-size:16px;line-height:1.8}
+main{max-width:900px;margin:0 auto;padding:40px 28px 100px}
+h1,h2,.big{font-family:'Noto Serif KR',serif;font-weight:700}
+h1{font-size:34px;line-height:1.35;margin:6px 0 12px}
+h2{font-size:24px;margin:72px 0 4px;padding-top:16px;border-top:1px solid var(--ink)}
+h3{font-size:17px;margin:28px 0 4px}
+.tag{font-size:12.5px;color:var(--g);letter-spacing:.03em}
+.nav{display:flex;justify-content:space-between;font-size:13px;margin-bottom:22px}
+.lead{font-size:19px} .lead b{color:var(--red);font-weight:600}
+.kpis{display:flex;gap:48px;flex-wrap:wrap;margin:26px 0} .kpis .big{font-size:30px;line-height:1.2} .kpis small{display:block;color:var(--g);font-size:13px}
+.eq{font-family:'Cambria Math','Times New Roman',serif;font-size:21px;text-align:center;margin:20px 0 6px}
+.eqn{text-align:center;font-size:13px;color:var(--g);margin-bottom:14px}
+.fig{width:100%;height:auto;display:block;margin:10px 0 0}
+.ax{font-family:'IBM Plex Sans KR',sans-serif;font-size:12px;fill:#333}
+.ax2{font-size:13px;color:#333;text-align:center}
+.ft{font-weight:600;font-size:15px;margin-top:26px}
+.src{font-size:12px;color:var(--g);margin-top:4px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px} .two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.note{font-size:13.5px;color:#444;border-left:2px solid var(--red);padding-left:12px;margin:16px 0}
+table{border-collapse:collapse;font-size:14px;width:100%;margin-top:10px} th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top} th{border-bottom:1px solid var(--ink);font-weight:600}
+details{border-bottom:1px solid var(--line);padding:10px 0} summary{cursor:pointer;font-weight:500} details div{margin-top:6px;color:#333}
+.foot{font-size:12.5px;color:var(--g)} .foot li{margin:3px 0;word-break:break-all}
+a{color:var(--ink)}
+</style></head><body><main><div class="tag">반도체 기초 교재 · 전기 기초 · 5장 · v1 · 2026-12-18 · <a href="index.html">노드맵</a></div><div class="nav"><a href="20261218_04장_전하운반_claude.html">← 4장 전하 운반: 드리프트·확산·재결합</a><a href="20261218_06장_전자기학_claude.html">6장 전자기학 핵심 →</a></div>
+
+<h1>5장 회로이론 핵심: RC 시간상수 하나가 칩의 속도와 전력을 정하는 구조</h1>
+<p class="lead">회로이론(Circuit Theory)은 반도체 교재에서 소자와 칩 사이를 잇는 언어다. 이 장에서 남길 것은 <b>KVL·KCL, RC 시간상수 τ = RC, 주파수 응답의 −3dB 지점</b>이다. 이후 CMOS 지연, 배선 지연, 메모리 센싱이 모두 저항과 정전용량의 곱으로 계산된다.</p>
+<div class="kpis">
+ <div><div class="big">τ = RC</div><small>RC 시간상수<br>출력이 최종값의 63.2%에 이르는 시간</small></div>
+ <div><div class="big">f<sub>c</sub> = 1/(2πRC)</div><small>−3dB 차단 주파수<br>저역통과 필터의 대역폭</small></div>
+ <div><div class="big" style="color:var(--red)">P = αCV²f</div><small>스위칭 전력<br>정전용량이 속도와 전력에 함께 걸림</small></div>
+</div>
+<div class="tag">앞 장: <a href="20261218_기초B3_전자기_claude.html">기초 B3 기초 전자기학: 전하·전기장·전류·자기</a> &nbsp;|&nbsp; 뒷 장: <a href="20261218_06장_전자기학_claude.html">6장 전자기학 핵심</a>, 15장 CMOS 지연, 17장 배선·메모리 회로</div>
+
+<h2>5-1 두 보존 법칙: KVL과 KCL</h2>
+<p>회로 해석은 법칙 두 개에서 출발한다. 키르히호프 전류 법칙(Kirchhoff's Current Law, KCL)은 한 절점에 들어오는 전류의 합이 나가는 합과 같다는 전하 보존이다. 키르히호프 전압 법칙(Kirchhoff's Voltage Law, KVL)은 한 폐회로를 한 바퀴 돌면 전압의 합이 0이라는 에너지 보존이다. 여기에 소자 관계 세 가지만 붙이면 선형 회로는 모두 풀린다. 저항(Resistor)은 v = iR, 정전용량(Capacitor)은 i = C·dv/dt, 인덕터(Inductor)는 v = L·di/dt다.</p>
+<p>MOSFET의 선형 영역은 V<sub>GS</sub>로 값이 바뀌는 저항으로 볼 수 있어서 9장의 소자도 이 틀에 들어온다. 게이트는 산화막으로 막힌 정전용량이고, 배선은 저항과 정전용량의 사슬이며, DRAM 셀은 정전용량 하나에 스위치 하나다.</p>
+<div class="ft">그림 5-1 KVL과 KCL: 고리의 전압 합과 절점의 전류 합이 모두 0</div><svg viewBox="0 0 540 208" class="fig">
+<rect x="40" y="40" width="200" height="110" fill="none" stroke="#111"/>
+<circle cx="40" cy="95" r="14" fill="#fff" stroke="#111"/><text x="40" y="99" class="ax" text-anchor="middle">V</text>
+<rect x="125" y="33" width="50" height="14" fill="#fff" stroke="#111"/><text x="150" y="26" class="ax" text-anchor="middle">R₁</text>
+<rect x="233" y="88" width="14" height="40" fill="#fff" stroke="#111"/><text x="262" y="112" class="ax">R₂</text>
+<text x="52" y="175" class="ax">KVL: 한 고리의 전압 상승과 강하의 합 = 0 → V = V(R₁) + V(R₂)</text>
+<line x1="330" y1="95" x2="440" y2="95" stroke="#111" stroke-width="2"/><circle cx="385" cy="95" r="4" fill="#E2231A"/>
+<line x1="330" y1="40" x2="385" y2="95" stroke="#111"/><line x1="440" y1="40" x2="385" y2="95" stroke="#888"/><line x1="385" y1="95" x2="385" y2="150" stroke="#888"/>
+<text x="300" y="36" class="ax">i₁ →</text><text x="430" y="36" class="ax">← i₂</text><text x="392" y="145" class="ax">i₃ ↓</text>
+<text x="290" y="196" class="ax">KCL: 한 절점에 들어오는 전류의 합 = 나가는 합</text></svg><div class="src">자료: 자체 작성</div>
+
+<h2>5-2 테브넹 등가: 복잡한 회로를 전원 하나와 저항 하나로</h2>
+<p>두 단자만 밖으로 나온 선형 회로는 전압원 V<sub>th</sub>와 직렬 저항 R<sub>th</sub> 하나로 바꿔 쓸 수 있다(테브넹 정리, Thevenin's Theorem). V<sub>th</sub>는 단자를 열어 둔 개방 전압이고, R<sub>th</sub>는 내부 전원을 0으로 만들고 단자에서 본 저항이다. 앞의 분압기 예에서 V = 1V, 저항 2kΩ 둘이면 V<sub>th</sub> = 0.5V, R<sub>th</sub> = 1kΩ이 된다.</p>
+<p>이 개념이 가장 많이 쓰이는 곳은 구동 회로다. 인버터 출력단은 켜짐 저항 R<sub>on</sub>을 가진 전압원으로 보고 뒤에 이어지는 배선과 게이트를 부하 C로 묶는다. 그러면 곧바로 다음 절의 RC 회로가 된다.</p>
+<div class="ft">그림 5-2 테브넹 등가: 분압기가 0.5V 전원과 1kΩ 직렬 저항으로 환원</div><svg viewBox="0 0 520 150" class="fig"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#888"/></marker></defs>
+<rect x="10" y="30" width="190" height="80" fill="#fff" stroke="#111"/><text x="105" y="62" class="ax" text-anchor="middle">V=1V, 2kΩ, 2kΩ</text><text x="105" y="84" class="ax" text-anchor="middle">분압기 + 출력 단자</text>
+<line x1="200" y1="70" x2="270" y2="70" stroke="#888" marker-end="url(#ah)"/>
+<circle cx="300" cy="70" r="14" fill="#fff" stroke="#E2231A"/><text x="300" y="74" class="ax" text-anchor="middle" fill="#E2231A">V_th</text>
+<rect x="340" y="63" width="50" height="14" fill="#fff" stroke="#E2231A"/><text x="365" y="56" class="ax" text-anchor="middle" fill="#E2231A">R_th</text>
+<line x1="314" y1="70" x2="340" y2="70" stroke="#111"/><line x1="390" y1="70" x2="450" y2="70" stroke="#111"/>
+<text x="460" y="74" class="ax">출력</text>
+<text x="10" y="140" class="ax">V_th = 0.5V(개방 전압), R_th = 2k‖2k = 1kΩ(전원을 0으로 한 출력 저항)</text></svg><div class="src">자료: 자체 작성</div>
+
+<h2>5-3 RC 과도 응답 유도: τ = RC</h2>
+<p>저항 R 뒤에 정전용량 C가 달린 회로에 t = 0에서 전압 V를 인가한다. KVL로 식을 세우고 정전용량의 소자 관계 i = C·dv<sub>C</sub>/dt를 대입한다.</p>
+<div class="eq">V = R·i + v<sub>C</sub> = RC·dv<sub>C</sub>/dt + v<sub>C</sub></div>
+<p>초기 조건은 v<sub>C</sub>(0) = 0이다. 변수를 분리하면 dv<sub>C</sub>/(V − v<sub>C</sub>) = dt/RC이고, 양변을 적분해 초기 조건을 넣으면 다음 해가 나온다.</p>
+<div class="eq">v<sub>C</sub>(t) = V·(1 − e<sup>−t/RC</sup>)</div>
+<div class="eqn">τ = RC: 최종값의 63.2%(= 1 − e<sup>−1</sup>)에 이르는 시간. 50% 지연 t<sub>50</sub> = RC·ln2 ≈ 0.69τ, 10~90% 상승 시간 ≈ 2.2τ</div>
+<p>식이 보여주는 실무적 결론은 두 가지다. 같은 신호를 절반 속도로 만들려면 R이나 C를 2배로 키우면 된다는 것, 그리고 시간 척도가 R과 C의 곱 하나로 정해지기 때문에 R을 줄이는 대신 C를 줄여도 똑같은 효과를 얻는다는 것이다. 미세화가 속도를 높이는 근본 이유가 후자에 있다. 트랜지스터가 작아지면 게이트 정전용량이 함께 줄기 때문이다.</p>
+<div class="ft">그림 5-3 RC 회로: 저항 뒤 정전용량 하나가 디지털 신호의 한 단을 모형화</div><svg viewBox="0 0 520 170" class="fig">
+<circle cx="40" cy="80" r="14" fill="#fff" stroke="#111"/><text x="40" y="84" class="ax" text-anchor="middle">V</text>
+<line x1="40" y1="66" x2="40" y2="40" stroke="#111"/><line x1="40" y1="40" x2="110" y2="40" stroke="#111"/>
+<rect x="110" y="33" width="60" height="14" fill="#fff" stroke="#111"/><text x="140" y="26" class="ax" text-anchor="middle">R</text>
+<line x1="170" y1="40" x2="300" y2="40" stroke="#111"/><circle cx="260" cy="40" r="3" fill="#E2231A"/>
+<line x1="300" y1="40" x2="300" y2="75" stroke="#111"/><line x1="285" y1="75" x2="315" y2="75" stroke="#111" stroke-width="2"/><line x1="285" y1="85" x2="315" y2="85" stroke="#111" stroke-width="2"/>
+<line x1="300" y1="85" x2="300" y2="120" stroke="#111"/><text x="322" y="84" class="ax">C</text><text x="322" y="60" class="ax" fill="#E2231A">v_C(t)</text>
+<line x1="40" y1="94" x2="40" y2="120" stroke="#111"/><line x1="40" y1="120" x2="300" y2="120" stroke="#111"/>
+<text x="60" y="150" class="ax">V = R·i + v_C,  i = C·dv_C/dt</text>
+<text x="370" y="60" class="ax">CMOS 게이트가 다음 게이트를</text><text x="370" y="78" class="ax">구동하는 장면과 같은 구조:</text><text x="370" y="96" class="ax">R = 드라이버 저항(+배선)</text><text x="370" y="114" class="ax">C = 게이트·배선 정전용량</text></svg><div class="src">자료: Hayt·Kemmerly·Durbin(2012), 자체 작성</div>
+<div class="ft">그림 5-4 충전 곡선: 1τ에서 63.2%, 3τ에서 95.0%, 5τ에서 99.3%</div><svg viewBox="0 0 520 300" class="fig"><defs><clipPath id="lc1"><rect x="56" y="30" width="454" height="230"/></clipPath></defs><line x1="56" y1="260" x2="510" y2="260" stroke="#111"/><line x1="56" y1="260" x2="56" y2="28" stroke="#111"/><text x="56.0" y="276" class="ax" text-anchor="middle">0</text><text x="144.8" y="276" class="ax" text-anchor="middle">1</text><text x="233.6" y="276" class="ax" text-anchor="middle">2</text><text x="322.4" y="276" class="ax" text-anchor="middle">3</text><text x="411.2" y="276" class="ax" text-anchor="middle">4</text><text x="500.0" y="276" class="ax" text-anchor="middle">5</text><text x="50" y="264.0" class="ax" text-anchor="end">0</text><text x="50" y="152.0" class="ax" text-anchor="end">0.5</text><text x="50" y="40.0" class="ax" text-anchor="end">1</text><text x="508" y="292" class="ax" text-anchor="end">t / τ</text><text x="6" y="14" class="ax">v_C / V</text><polyline points="56.0,260.0 60.4,249.1 64.9,238.7 69.3,228.8 73.8,219.4 78.2,210.5 82.6,201.9 87.1,193.9 91.5,186.2 96.0,178.8 100.4,171.9 104.8,165.2 109.3,158.9 113.7,152.9 118.2,147.2 122.6,141.8 127.0,136.6 131.5,131.7 135.9,127.1 140.4,122.6 144.8,118.4 149.2,114.4 153.7,110.6 158.1,106.9 162.6,103.5 167.0,100.2 171.4,97.0 175.9,94.1 180.3,91.2 184.8,88.5 189.2,86.0 193.6,83.5 198.1,81.2 202.5,79.0 207.0,76.9 211.4,74.9 215.8,73.0 220.3,71.2 224.7,69.5 229.2,67.9 233.6,66.3 238.0,64.8 242.5,63.4 246.9,62.1 251.4,60.8 255.8,59.6 260.2,58.5 264.7,57.4 269.1,56.3 273.6,55.3 278.0,54.4 282.4,53.5 286.9,52.6 291.3,51.8 295.8,51.1 300.2,50.3 304.6,49.6 309.1,49.0 313.5,48.3 318.0,47.7 322.4,47.2 326.8,46.6 331.3,46.1 335.7,45.6 340.2,45.1 344.6,44.7 349.0,44.3 353.5,43.9 357.9,43.5 362.4,43.1 366.8,42.8 371.2,42.4 375.7,42.1 380.1,41.8 384.6,41.5 389.0,41.3 393.4,41.0 397.9,40.8 402.3,40.5 406.8,40.3 411.2,40.1 415.6,39.9 420.1,39.7 424.5,39.5 429.0,39.4 433.4,39.2 437.8,39.0 442.3,38.9 446.7,38.8 451.2,38.6 455.6,38.5 460.0,38.4 464.5,38.3 468.9,38.1 473.4,38.0 477.8,37.9 482.2,37.8 486.7,37.8 491.1,37.7 495.6,37.6 500.0,37.5" fill="none" stroke="#111" stroke-width="1.7" clip-path="url(#lc1)"/><circle cx="144.8" cy="118.4" r="3.5" fill="#E2231A"/><text x="150.8" y="132.4" text-anchor="start" class="ax" fill="#E2231A">1τ: 63.2%</text><circle cx="233.6" cy="66.3" r="3.5" fill="#E2231A"/><text x="239.6" y="80.3" text-anchor="start" class="ax" fill="#E2231A">2τ: 86.5%</text><circle cx="322.4" cy="47.2" r="3.5" fill="#E2231A"/><text x="328.4" y="61.2" text-anchor="start" class="ax" fill="#E2231A">3τ: 95.0%</text><circle cx="500.0" cy="37.5" r="3.5" fill="#E2231A"/><text x="492.0" y="55.5" text-anchor="end" class="ax" fill="#E2231A">5τ: 99.3%</text></svg><div class="src">자료: 자체 추정(e<sup>−t/τ</sup> 계산)</div>
+
+<h2>5-4 페이저와 주파수 응답: −3dB</h2>
+<p>정현파 입력에서는 미분을 곱셈으로 바꾸는 페이저(Phasor) 표현을 쓴다. e<sup>jωt</sup> 신호에서 정전용량의 임피던스는 Z<sub>C</sub> = 1/(jωC), 인덕터는 Z<sub>L</sub> = jωL이 된다. RC 회로의 출력을 정전용량 양단에서 받으면 분압 식으로 전달함수 H가 곧바로 나온다.</p>
+<div class="eq">H(jω) = Z<sub>C</sub>/(R + Z<sub>C</sub>) = 1/(1 + jωRC),  |H| = 1/√(1 + (ωRC)²)</div>
+<div class="eqn">ω = 1/RC에서 |H| = 1/√2 = −3.01dB. 차단 주파수 f<sub>c</sub> = 1/(2πRC) = 1/(2πτ)</div>
+<p>f<sub>c</sub>보다 높은 주파수에서는 출력이 주파수 10배당 −20dB(= 1/10)씩 줄어든다. 시간 영역의 τ와 주파수 영역의 f<sub>c</sub>는 같은 정보의 두 표현이다. 디지털 신호의 상승 시간이 길수록 신호가 통과할 수 있는 대역폭이 좁다는 뜻이며, 6장에서 고속 신호의 손실을 이야기할 때 같은 식을 다시 쓴다.</p>
+<div class="ft">그림 5-5 RC 저역통과의 크기 응답: f<sub>c</sub>에서 −3dB, 이후 −20dB/decade</div><svg viewBox="0 0 520 300" class="fig"><defs><clipPath id="lc2"><rect x="56" y="30" width="454" height="230"/></clipPath></defs><line x1="56" y1="260" x2="510" y2="260" stroke="#111"/><line x1="56" y1="260" x2="56" y2="28" stroke="#111"/><text x="56.0" y="276" class="ax" text-anchor="middle">-2</text><text x="167.0" y="276" class="ax" text-anchor="middle">-1</text><text x="278.0" y="276" class="ax" text-anchor="middle">0</text><text x="389.0" y="276" class="ax" text-anchor="middle">1</text><text x="500.0" y="276" class="ax" text-anchor="middle">2</text><text x="50" y="264.0" class="ax" text-anchor="end">-40</text><text x="50" y="208.0" class="ax" text-anchor="end">-30</text><text x="50" y="152.0" class="ax" text-anchor="end">-20</text><text x="50" y="96.0" class="ax" text-anchor="end">-10</text><text x="50" y="40.0" class="ax" text-anchor="end">0</text><text x="508" y="292" class="ax" text-anchor="end">f / f_c (로그)</text><text x="6" y="14" class="ax">|H| (dB)</text><polyline points="56.0,36.0 58.2,36.0 60.4,36.0 62.7,36.0 64.9,36.0 67.1,36.0 69.3,36.0 71.5,36.0 73.8,36.0 76.0,36.0 78.2,36.0 80.4,36.0 82.6,36.0 84.9,36.0 87.1,36.0 89.3,36.0 91.5,36.0 93.7,36.0 96.0,36.0 98.2,36.0 100.4,36.0 102.6,36.0 104.8,36.0 107.1,36.0 109.3,36.0 111.5,36.0 113.7,36.0 115.9,36.0 118.2,36.0 120.4,36.0 122.6,36.0 124.8,36.0 127.0,36.0 129.3,36.1 131.5,36.1 133.7,36.1 135.9,36.1 138.1,36.1 140.4,36.1 142.6,36.1 144.8,36.1 147.0,36.1 149.2,36.1 151.5,36.1 153.7,36.1 155.9,36.2 158.1,36.2 160.3,36.2 162.6,36.2 164.8,36.2 167.0,36.2 169.2,36.3 171.4,36.3 173.7,36.3 175.9,36.3 178.1,36.4 180.3,36.4 182.5,36.5 184.8,36.5 187.0,36.6 189.2,36.6 191.4,36.7 193.6,36.7 195.9,36.8 198.1,36.9 200.3,36.9 202.5,37.0 204.7,37.1 207.0,37.2 209.2,37.4 211.4,37.5 213.6,37.6 215.8,37.8 218.1,37.9 220.3,38.1 222.5,38.3 224.7,38.5 226.9,38.8 229.2,39.0 231.4,39.3 233.6,39.6 235.8,39.9 238.0,40.2 240.3,40.6 242.5,41.0 244.7,41.5 246.9,41.9 249.1,42.4 251.4,43.0 253.6,43.5 255.8,44.2 258.0,44.8 260.2,45.5 262.5,46.3 264.7,47.1 266.9,47.9 269.1,48.8 271.3,49.7 273.6,50.7 275.8,51.8 278.0,52.9 280.2,54.0 282.4,55.2 284.7,56.4 286.9,57.7 289.1,59.1 291.3,60.5 293.5,61.9 295.8,63.4 298.0,65.0 300.2,66.6 302.4,68.2 304.6,69.8 306.9,71.5 309.1,73.3 311.3,75.1 313.5,76.9 315.7,78.7 318.0,80.6 320.2,82.5 322.4,84.4 324.6,86.3 326.8,88.3 329.1,90.3 331.3,92.3 333.5,94.3 335.7,96.4 337.9,98.4 340.2,100.5 342.4,102.6 344.6,104.7 346.8,106.8 349.0,108.9 351.3,111.1 353.5,113.2 355.7,115.3 357.9,117.5 360.1,119.7 362.4,121.8 364.6,124.0 366.8,126.2 369.0,128.4 371.2,130.6 373.5,132.8 375.7,135.0 377.9,137.2 380.1,139.4 382.3,141.6 384.6,143.8 386.8,146.0 389.0,148.2 391.2,150.5 393.4,152.7 395.7,154.9 397.9,157.1 400.1,159.4 402.3,161.6 404.5,163.8 406.8,166.0 409.0,168.3 411.2,170.5 413.4,172.7 415.6,175.0 417.9,177.2 420.1,179.4 422.3,181.7 424.5,183.9 426.7,186.1 429.0,188.4 431.2,190.6 433.4,192.8 435.6,195.1 437.8,197.3 440.1,199.5 442.3,201.8 444.5,204.0 446.7,206.3 448.9,208.5 451.2,210.7 453.4,213.0 455.6,215.2 457.8,217.5 460.0,219.7 462.3,221.9 464.5,224.2 466.7,226.4 468.9,228.6 471.1,230.9 473.4,233.1 475.6,235.4 477.8,237.6 480.0,239.8 482.2,242.1 484.5,244.3 486.7,246.6 488.9,248.8 491.1,251.0 493.3,253.3 495.6,255.5 497.8,257.8 500.0,260.0" fill="none" stroke="#111" stroke-width="1.7" clip-path="url(#lc2)"/><circle cx="278.0" cy="38.1" r="4" fill="#E2231A"/><text x="286.0" y="32.1" class="ax" fill="#E2231A">f_c: −3.01dB</text><text x="383.0" y="132.0" class="ax" text-anchor="end">−20dB/decade</text></svg><div class="src">자료: 자체 추정(|H| 식 계산)</div>
+
+<h2>5-5 연산증폭기: 이상적 모델과 반전 증폭기</h2>
+<p>연산증폭기(Operational Amplifier, Op-amp)는 전압 이득이 매우 큰 차동 증폭기다. 이상적 모델은 입력 임피던스 무한대, 출력 임피던스 0, 이득 무한대로 둔다. 되먹임(Feedback)으로 출력 일부를 반전 입력(−)에 돌려주면 이득이 무한대인 소자에서도 두 입력 단자 전압이 같아지는 가상 접지(Virtual Short)가 성립한다.</p>
+<p>반전 증폭기에서 비반전 입력(+)은 접지에 묶여 있으므로 (−) 단자도 0V다. 입력 저항 R<sub>in</sub>에 흐르는 전류는 V<sub>in</sub>/R<sub>in</sub>이고, 연산증폭기 입력으로는 전류가 들어가지 않기 때문에 이 전류가 전부 R<sub>f</sub>를 지난다. KCL을 쓰면 다음 이득식이 나온다.</p>
+<div class="eq">V<sub>out</sub>/V<sub>in</sub> = −R<sub>f</sub>/R<sub>in</sub></div>
+<div class="eqn">예: R<sub>in</sub> = 1kΩ, R<sub>f</sub> = 10kΩ이면 이득 −10배. 실제 증폭기는 이득×대역폭(GBW)이 일정해 이득을 키울수록 대역폭이 준다</div>
+<p>이 구조는 센서 신호를 읽는 입력단, DRAM의 센스앰프 설계, 전원 관리 칩의 오차 증폭기 등 아날로그 회로에 폭넓게 들어간다. 이득을 저항의 비로 정한다는 점이 핵심인데, 절대 값이 흔들려도 같은 공정의 두 저항은 비율이 유지되기 때문에 정밀도가 확보된다.</p>
+<div class="ft">그림 5-6 반전 증폭기: 가상 접지 덕분에 이득이 저항비 하나로 결정</div><svg viewBox="0 0 520 200" class="fig">
+<text x="20" y="84" class="ax">V_in</text><line x1="50" y1="80" x2="90" y2="80" stroke="#111"/>
+<rect x="90" y="73" width="50" height="14" fill="#fff" stroke="#111"/><text x="115" y="66" class="ax" text-anchor="middle">R_in</text>
+<line x1="140" y1="80" x2="220" y2="80" stroke="#111"/><circle cx="190" cy="80" r="3" fill="#E2231A"/><text x="190" y="105" class="ax" text-anchor="middle" fill="#E2231A">가상 접지(≈0V)</text>
+<path d="M220,50 L220,130 L320,90 Z" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="228" y="78" class="ax">−</text><text x="228" y="115" class="ax">+</text>
+<line x1="220" y1="110" x2="200" y2="110" stroke="#111"/><line x1="200" y1="110" x2="200" y2="150" stroke="#111"/><line x1="190" y1="150" x2="210" y2="150" stroke="#111"/>
+<line x1="320" y1="90" x2="440" y2="90" stroke="#111"/><text x="446" y="94" class="ax">V_out</text>
+<line x1="190" y1="80" x2="190" y2="30" stroke="#111"/><line x1="190" y1="30" x2="380" y2="30" stroke="#111"/><line x1="380" y1="30" x2="380" y2="90" stroke="#111"/>
+<rect x="260" y="23" width="50" height="14" fill="#fff" stroke="#111"/><text x="285" y="16" class="ax" text-anchor="middle">R_f</text>
+<text x="20" y="190" class="ax">V_out/V_in = −R_f/R_in (이상적 연산증폭기: 입력 전류 0, 두 입력 전압이 같음)</text></svg><div class="src">자료: Hayt·Kemmerly·Durbin(2012), 자체 작성</div>
+
+<h2>5-6 숫자로 확인: RC 지연 예시</h2>
+<table><thead><tr><th>조건</th><th>계산</th><th>결과</th></tr></thead><tbody>
+<tr><td>드라이버 R = 10kΩ, 부하 C = 10fF</td><td>τ = 10×10³ × 10×10⁻¹⁵</td><td>100ps</td></tr>
+<tr><td>50% 지연</td><td>0.69 × τ</td><td>69ps</td></tr>
+<tr><td>10~90% 상승 시간</td><td>2.2 × τ</td><td>220ps</td></tr>
+<tr><td>차단 주파수</td><td>1/(2π × 100ps)</td><td>약 1.59GHz</td></tr>
+<tr><td>C를 절반(5fF)으로</td><td>τ = 50ps</td><td>f<sub>c</sub> 약 3.18GHz, 2배</td></tr>
+<tr><td>V = 1V, α = 0.1, f = 1GHz일 때 스위칭 전력</td><td>0.1 × 10fF × 1² × 10⁹</td><td>1µW(게이트 하나)</td></tr>
+</tbody></table>
+<div class="src">자료: 자체 추정(예시값)</div>
+
+<h2>5-7 산업 연결: RC가 클럭과 전력의 천장을 만든다</h2>
+<p>표에서 보듯 C를 줄이는 일은 속도 개선과 전력 절감을 한 번에 가져온다. 칩 안의 신호 지연은 트랜지스터 자체 지연과 배선 RC 지연으로 나뉜다. 트랜지스터는 미세화로 빨라졌지만 배선은 단면적이 줄어 저항이 오르기 때문에, 공정 세대가 바뀔수록 배선 지연의 비중이 커졌다. IBM은 1997년 9월 22일 CMOS 7S 공정에서 알루미늄 대신 구리 배선을 쓰는 기술을 발표했고, 구리 저항이 알루미늄보다 낮아 속도가 15% 오른다고 밝혔다. 이 선택의 물리는 6장에서 이어서 다룬다.</p>
+<p>스위칭 전력 P = α·C·V²·f는 전압의 제곱에 비례한다. 전원 전압을 낮추는 것이 가장 효과가 큰 절전 수단인 까닭인데, 9장에서 본 것처럼 V<sub>T</sub>를 함께 낮추면 꺼짐 전류가 늘어 한계에 부딪힌다. 이 한계 때문에 클럭을 계속 올리지 못하고 코어 수를 늘리는 방향으로 업계가 이동했다. 국내에서는 SK하이닉스·삼성전자의 DRAM이 이 트레이드오프를 가장 직접 겪는다. 15장(CMOS 지연)과 17장(배선·메모리 회로)에서 설계 숫자로 이어진다.</p>
+<div class="ft">그림 5-7 정전용량 하나가 지연과 전력 두 경로에 걸리는 구조</div><svg viewBox="0 0 520 190" class="fig"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#888"/></marker></defs><rect x="10" y="20" width="140" height="38" fill="#fff" stroke="#111"/><text x="80.0" y="44.0" class="ax" text-anchor="middle" fill="#111">배선·게이트 C↑, R↑</text><rect x="190" y="20" width="130" height="38" fill="#fff" stroke="#E2231A"/><text x="255.0" y="44.0" class="ax" text-anchor="middle" fill="#E2231A">τ = RC↑</text><rect x="360" y="20" width="150" height="38" fill="#fff" stroke="#111"/><text x="435.0" y="44.0" class="ax" text-anchor="middle" fill="#111">게이트당 지연↑</text><rect x="10" y="120" width="150" height="38" fill="#fff" stroke="#111"/><text x="85.0" y="144.0" class="ax" text-anchor="middle" fill="#111">P = α·C·V²·f</text><rect x="200" y="120" width="130" height="38" fill="#fff" stroke="#111"/><text x="265.0" y="144.0" class="ax" text-anchor="middle" fill="#111">전력·발열↑</text><rect x="370" y="120" width="140" height="38" fill="#fff" stroke="#E2231A"/><text x="440.0" y="144.0" class="ax" text-anchor="middle" fill="#E2231A">클럭 상한↓</text><line x1="150" y1="39" x2="188" y2="39" stroke="#888" marker-end="url(#ah)"/><line x1="320" y1="39" x2="358" y2="39" stroke="#888" marker-end="url(#ah)"/><line x1="435" y1="58" x2="440" y2="118" stroke="#888" marker-end="url(#ah)"/><line x1="160" y1="139" x2="198" y2="139" stroke="#888" marker-end="url(#ah)"/><line x1="330" y1="139" x2="368" y2="139" stroke="#888" marker-end="url(#ah)"/><text x="10" y="180" class="ax">같은 C가 속도(τ)와 전력(C·V²·f) 두 곳에 동시에 걸린다</text></svg><div class="src">자료: 자체 작성</div>
+
+<h2>5-8 재무 연결: 동적 전력은 데이터센터 원가</h2>
+<p>스위칭 전력이 C·V²·f에 비례한다는 사실은 AI 가속기와 HBM의 전력 사용량 논의로 곧바로 번진다. 고객사(데이터센터)에게 칩의 전력 효율은 곧 운영 비용이며, 와트당 성능은 가격 협상력으로 이어진다. 반도체 업체 입장에서는 같은 성능을 더 낮은 전압에서 내기 위한 공정 개선과 구조 변경에 투자가 필요하고, 그 비용은 설비투자와 감가상각을 통해 27장의 재무제표에 나타난다. 이 장의 식은 숫자를 직접 만들지는 않지만, 설비투자의 기술적 이유를 읽는 첫 번째 식이다.</p>
+
+<h2>5-9 확인 문제</h2>
+<details><summary>Q1. R = 5kΩ, C = 20fF인 RC 회로의 τ와 50% 지연은?</summary><div>τ = 5×10³ × 20×10⁻¹⁵ = 100ps. t<sub>50</sub> = 0.69 × 100ps = 69ps다.</div></details>
+<details><summary>Q2. 같은 회로에 계단 입력 후 5τ가 지나면 출력은 최종값의 몇 %인가?</summary><div>1 − e<sup>−5</sup> = 99.3%. 보통 5τ를 충전 완료로 본다.</div></details>
+<details><summary>Q3. 차단 주파수가 1GHz인 RC 저역통과에서 10GHz 신호는 몇 dB 줄어드는가?</summary><div>|H| = 1/√(1 + 100) ≈ 0.0995, 약 −20dB다. 주파수 10배에 −20dB라는 기울기를 그대로 쓴 결과와 일치한다.</div></details>
+<details><summary>Q4. R<sub>in</sub> = 2kΩ, R<sub>f</sub> = 20kΩ 반전 증폭기에 V<sub>in</sub> = 0.1V를 넣으면 V<sub>out</sub>은?</summary><div>이득 = −20k/2k = −10, V<sub>out</sub> = −1.0V. 입력 전류 0.05mA가 모두 R<sub>f</sub>를 지나므로 20k × 0.05m = 1V 강하가 반전 부호로 나타난다.</div></details>
+<details><summary>Q5. 전원 전압을 1.0V에서 0.8V로 낮추면 같은 회로의 스위칭 전력은 얼마로 줄어드는가?</summary><div>P ∝ V²이므로 0.8² = 0.64배, 36% 감소한다. 속도(전류)는 함께 떨어지므로 V<sub>T</sub>와 균형을 맞추는 문제가 생긴다.</div></details>
+
+<h2>근거</h2>
+<ol class="foot">
+<li>W. Hayt, J. Kemmerly, S. Durbin, Engineering Circuit Analysis 8e, McGraw-Hill(2012), 1~10장·15장</li>
+<li>N. Weste, D. Harris, CMOS VLSI Design 4e, Pearson(2011), 4~6장</li>
+<li>B. Razavi, Fundamentals of Microelectronics 3e, Wiley(2021), 연산증폭기 장</li>
+<li>서울대 전기정보공학부 430.213A 기초회로이론 및 실험</li>
+<li>IBM, Copper interconnects(1997-09-22 발표, CMOS 7S): https://www.ibm.com/history/copper-interconnects</li>
+<li>조회일 2026-12-18. 그래프 수치는 예시값(R=10kΩ, C=10fF)과 교재식 계산이며 특정 공정의 측정값이 아니다. 빌더: tools/semi_book/c05.py</li>
+</ol>
+<div style="margin-top:60px"><div class="nav"><a href="20261218_04장_전하운반_claude.html">← 4장 전하 운반: 드리프트·확산·재결합</a><a href="20261218_06장_전자기학_claude.html">6장 전자기학 핵심 →</a></div></div></main></body></html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>13장 리소그래피 — 반도체 기초 교재</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet"><style>
+:root{--red:#E2231A;--ink:#111;--g:#666;--line:#ddd}
+body{margin:0;background:#fff;color:var(--ink);font-family:'IBM Plex Sans KR','Malgun Gothic',sans-serif;font-size:16px;line-height:1.8}
+main{max-width:900px;margin:0 auto;padding:40px 28px 100px}
+h1,h2,.big{font-family:'Noto Serif KR',serif;font-weight:700}
+h1{font-size:34px;line-height:1.35;margin:6px 0 12px}
+h2{font-size:24px;margin:72px 0 4px;padding-top:16px;border-top:1px solid var(--ink)}
+h3{font-size:17px;margin:28px 0 4px}
+.tag{font-size:12.5px;color:var(--g);letter-spacing:.03em}
+.nav{display:flex;justify-content:space-between;font-size:13px;margin-bottom:22px}
+.lead{font-size:19px} .lead b{color:var(--red);font-weight:600}
+.kpis{display:flex;gap:48px;flex-wrap:wrap;margin:26px 0} .kpis .big{font-size:30px;line-height:1.2} .kpis small{display:block;color:var(--g);font-size:13px}
+.eq{font-family:'Cambria Math','Times New Roman',serif;font-size:21px;text-align:center;margin:20px 0 6px}
+.eqn{text-align:center;font-size:13px;color:var(--g);margin-bottom:14px}
+.fig{width:100%;height:auto;display:block;margin:10px 0 0}
+.ax{font-family:'IBM Plex Sans KR',sans-serif;font-size:12px;fill:#333}
+.ax2{font-size:13px;color:#333;text-align:center}
+.ft{font-weight:600;font-size:15px;margin-top:26px}
+.src{font-size:12px;color:var(--g);margin-top:4px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px} .two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.note{font-size:13.5px;color:#444;border-left:2px solid var(--red);padding-left:12px;margin:16px 0}
+table{border-collapse:collapse;font-size:14px;width:100%;margin-top:10px} th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top} th{border-bottom:1px solid var(--ink);font-weight:600}
+details{border-bottom:1px solid var(--line);padding:10px 0} summary{cursor:pointer;font-weight:500} details div{margin-top:6px;color:#333}
+.foot{font-size:12.5px;color:var(--g)} .foot li{margin:3px 0;word-break:break-all}
+a{color:var(--ink)}
+</style></head><body><main><div class="tag">반도체 기초 교재 · 공정 · 13장 · v1 · 2026-12-18 · <a href="index.html">노드맵</a></div><div class="nav"><a href="20261218_12장_공정흐름_claude.html">← 12장 공정 흐름 한눈에</a><a href="20261218_14장_식각_증착_claude.html">14장 식각·증착·산화·이온주입 →</a></div>
+
+<h1>13장 리소그래피: 해상도 식 하나가 DUV에서 EUV까지의 투자 경쟁을 정한다</h1>
+<p class="lead">리소그래피(Lithography)는 마스크의 회로 패턴을 빛으로 웨이퍼 위 감광막에 옮기는 공정이다. 이 장에서 남길 것은 <b>레일리 해상도 식, 파장과 NA를 줄이고 키우는 DUV→EUV→High-NA 로드맵, ASML 독점과 EUV 장비의 가격 부담</b>이다. 칩당 원가에서 노광 비중이 큰 이유가 모두 이 식에서 나온다.</p>
+<div class="kpis">
+ <div><div class="big">R = k<sub>1</sub>·λ/NA</div><small>레일리 해상도<br>작을수록 더 가는 선</small></div>
+ <div><div class="big">13.5nm</div><small>EUV 파장<br>ArF의 193nm보다 14배 짧다</small></div>
+ <div><div class="big" style="color:var(--red)">ASML 단독</div><small>EUV 노광 장비를<br>상업 공급하는 유일한 회사</small></div>
+</div>
+<div class="tag">앞 장: <a href="20261218_12장_공정흐름_claude.html">12장 공정 흐름 한눈에</a> &nbsp;|&nbsp; 뒷 장: <a href="20261218_14장_식각_증착_claude.html">14장 식각·증착·산화·이온주입</a>, 15장 공정 통합, 26장 칩당 원가, 27장 설비투자</div>
+
+<h2>13-1 노광 장비의 구조</h2>
+<p>노광기(Scanner)는 광원이 만든 빛을 조명계로 고르게 펴 마스크(레티클, Reticle)에 쏘고, 마스크를 지난 빛을 투영 렌즈로 줄여 웨이퍼 위 감광막(Photoresist)에 맺히게 한다. 웨이퍼 전체를 한 번에 찍지 못하므로 한 칸(필드)씩 찍으면서 이동하는 스캔 방식이다. 12장에서 본 층 루프 중 이 단계가 가장 비싼 장비를 쓰고 시간도 병목이 되기 쉽다.</p>
+<p>빛의 종류에 따라 DUV(Deep Ultraviolet, 심자외선)와 EUV(Extreme Ultraviolet, 극자외선)로 나뉜다. DUV는 ArF 엑시머 레이저의 193nm 파장을 쓰고 렌즈로 굴절시킨다. EUV는 13.5nm 파장이라 렌즈를 포함한 모든 물질에 흡수되어, 다층 거울과 반사형 마스크를 진공 안에서 쓴다.</p>
+<div class="ft">그림 13-1 노광기 구성: DUV는 렌즈, EUV는 거울</div><svg viewBox="0 0 560 220" class="fig"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#888"/></marker></defs><rect x="10" y="20" width="100" height="40" fill="#fff" stroke="#111"/><text x="60.0" y="45.0" class="ax" text-anchor="middle" fill="#111">광원</text><rect x="150" y="20" width="100" height="40" fill="#fff" stroke="#111"/><text x="200.0" y="45.0" class="ax" text-anchor="middle" fill="#111">조명계</text><rect x="290" y="20" width="100" height="40" fill="#fff" stroke="#E2231A"/><text x="340.0" y="45.0" class="ax" text-anchor="middle" fill="#E2231A">마스크(레티클)</text><rect x="420" y="20" width="90" height="40" fill="#fff" stroke="#111"/><text x="465.0" y="45.0" class="ax" text-anchor="middle" fill="#111">투영 렌즈</text><line x1="110" y1="40" x2="148" y2="40" stroke="#888" marker-end="url(#ah)"/><line x1="250" y1="40" x2="288" y2="40" stroke="#888" marker-end="url(#ah)"/><line x1="390" y1="40" x2="418" y2="40" stroke="#888" marker-end="url(#ah)"/><line x1="465" y1="60" x2="465" y2="110" stroke="#888" marker-end="url(#ah)"/><rect x="380" y="112" width="170" height="14" fill="#cfcfcf" stroke="#111"/><text x="465" y="146" class="ax" text-anchor="middle">웨이퍼(감광막 도포)</text><text x="10" y="86" class="ax">DUV: 렌즈로 빛을 굴절(ArF 193nm, 마지막 렌즈와 웨이퍼 사이를 물로 채우면 액침)</text><text x="10" y="106" class="ax" fill="#E2231A">EUV 13.5nm: 모든 물질이 흡수해 렌즈 대신 거울, 진공 안에서 반사형 마스크</text><text x="10" y="176" class="ax">마스크 패턴은 4배(DUV) 또는 4배·8배(High-NA) 축소되어 웨이퍼에 노광된다</text></svg><div class="src">자료: 자체 작성</div>
+
+<h2>13-2 해상도 식: 파장을 줄이거나 NA를 키우거나 k<sub>1</sub>을 낮추거나</h2>
+<p>구분 가능한 최소 반피치(Half-Pitch, 선과 간격 한 쌍의 절반)는 레일리 식으로 정해진다.</p>
+<div class="eq">R = k<sub>1</sub> · λ / NA</div>
+<div class="eqn">λ: 노광 파장, NA: 렌즈 개구수(Numerical Aperture, 빛을 모으는 각도), k<sub>1</sub>: 공정 계수(단일 노광 이론 한계 0.25)</div>
+<p>식에서 R을 줄이는 길은 세 갈래다. 파장 λ를 줄이는 방향은 g선 436nm에서 i선 365nm, KrF 248nm, ArF 193nm, EUV 13.5nm로 이어졌다. NA를 키우는 방향은 렌즈와 웨이퍼 사이를 물(굴절률 약 1.44)로 채우는 액침(Immersion)으로 NA를 1을 넘겨 1.35까지 올렸다. k<sub>1</sub>은 마스크와 조명, 감광막, 보정 기술(OPC) 개선으로 낮춘다.</p>
+<div class="ft">그림 13-2 광원 파장의 변천: ArF에서 EUV로 14배 단축</div><svg viewBox="0 0 520 204" class="fig"><text x="150" y="28" class="ax" text-anchor="end">g선 (수은 램프)</text><rect x="160" y="12" width="280.0" height="20" fill="#bbb"/><text x="446.0" y="27" class="ax">436 nm</text><text x="150" y="64" class="ax" text-anchor="end">i선</text><rect x="160" y="48" width="234.4" height="20" fill="#bbb"/><text x="400.4" y="63" class="ax">365 nm</text><text x="150" y="100" class="ax" text-anchor="end">KrF 엑시머</text><rect x="160" y="84" width="159.3" height="20" fill="#bbb"/><text x="325.3" y="99" class="ax">248 nm</text><text x="150" y="136" class="ax" text-anchor="end">ArF 엑시머</text><rect x="160" y="120" width="123.9" height="20" fill="#bbb"/><text x="289.9" y="135" class="ax">193 nm</text><text x="150" y="172" class="ax" text-anchor="end">EUV</text><rect x="160" y="156" width="8.7" height="20" fill="#E2231A"/><text x="174.7" y="171" class="ax">13.5 nm</text></svg><div class="src">자료: ASML</div>
+
+<h2>13-3 숫자로 확인: 세 장비의 해상도</h2>
+<p>예시로 k<sub>1</sub>은 ArF가 0.28, EUV가 0.40이라고 가정한다. 숫자가 더 큰 쪽이 더 굵은 선이다.</p>
+<table><thead><tr><th>장비</th><th>λ (nm)</th><th>NA</th><th>k<sub>1</sub></th><th>R = k<sub>1</sub>λ/NA</th></tr></thead><tbody>
+<tr><td>ArF 건식 NA 0.93</td><td>193</td><td>0.93</td><td>0.28</td><td>58.1nm</td></tr><tr><td>ArF 액침 NA 1.35</td><td>193</td><td>1.35</td><td>0.28</td><td>40.0nm</td></tr><tr><td>EUV NA 0.33</td><td>13.5</td><td>0.33</td><td>0.4</td><td>16.4nm</td></tr><tr><td>High-NA EUV NA 0.55</td><td>13.5</td><td>0.55</td><td>0.4</td><td>9.8nm</td></tr>
+</tbody></table>
+<div class="src">자료: 자체 추정(예시 k<sub>1</sub>)</div>
+<div class="ft">그림 13-3 액침 ArF 40nm → EUV 16nm → High-NA 10nm: 장비 바꿈이 해상도를 바꾼다</div><svg viewBox="0 0 520 176" class="fig"><text x="162" y="29" class="ax" text-anchor="end">ArF 건식 NA 0.93</text><rect x="170" y="14" width="260.0" height="22" fill="#bbb"/><text x="436.0" y="30" class="ax">58.1 nm</text><text x="162" y="69" class="ax" text-anchor="end">ArF 액침 NA 1.35</text><rect x="170" y="54" width="179.1" height="22" fill="#bbb"/><text x="355.1" y="70" class="ax">40.0 nm</text><text x="162" y="109" class="ax" text-anchor="end">EUV NA 0.33</text><rect x="170" y="94" width="73.2" height="22" fill="#bbb"/><text x="249.2" y="110" class="ax">16.4 nm</text><text x="162" y="149" class="ax" text-anchor="end">High-NA EUV NA 0.55</text><rect x="170" y="134" width="43.9" height="22" fill="#E2231A"/><text x="219.9" y="150" class="ax">9.8 nm</text></svg><div class="src">자료: 자체 추정(레일리 식, 예시 k<sub>1</sub>)</div>
+<p>ArF 액침의 이론 한계 k<sub>1</sub> = 0.25를 넣으면 193 × 0.25 ÷ 1.35 = 35.7nm다. 이보다 가는 선은 한 번 노광으로 만들 수 없다. EUV 0.33NA는 같은 k<sub>1</sub>로 16.4nm를 낸다. ASML은 High-NA(0.55NA) EXE 장비의 해상도를 8nm로 소개하며, 이는 위 계산보다 k<sub>1</sub>이 낮은 조건에 해당한다.</p>
+
+<h2>13-4 초점심도: NA를 키우면 잃는 것</h2>
+<p>초점이 맞는 높이 범위인 초점심도(DOF, Depth of Focus)는 다음 식을 따른다.</p>
+<div class="eq">DOF = k<sub>2</sub> · λ / NA<sup>2</sup></div>
+<p>NA가 제곱으로 들어가므로 NA를 키우면 DOF가 급격히 줄어든다. EUV의 NA를 0.33에서 0.55로 올리면 (0.33÷0.55)² = 0.36배, 즉 초점이 맞는 범위가 36%로 줄어든다. 웨이퍼 표면의 높낮이와 감광막 두께를 수십 nm 안에서 평탄하게 유지해야 하는 이유다. 12장의 CMP(평탄화)와 감광막이 얇아지는 흐름이 여기서 연결된다.</p>
+<div class="ft">그림 13-4 초점심도 비교(k<sub>2</sub>=1, 단순식): High-NA는 EUV 0.33의 36%</div><svg viewBox="0 0 520 136" class="fig"><text x="162" y="29" class="ax" text-anchor="end">ArF 액침 NA 1.35</text><rect x="170" y="14" width="222.1" height="22" fill="#bbb"/><text x="398.1" y="30" class="ax">106 (상대값)</text><text x="162" y="69" class="ax" text-anchor="end">EUV NA 0.33</text><rect x="170" y="54" width="260.0" height="22" fill="#bbb"/><text x="436.0" y="70" class="ax">124 (상대값)</text><text x="162" y="109" class="ax" text-anchor="end">High-NA EUV NA 0.55</text><rect x="170" y="94" width="93.6" height="22" fill="#E2231A"/><text x="269.6" y="110" class="ax">45 (상대값)</text></svg><div class="src">자료: 자체 추정(예시값)</div>
+<div class="note">액침 ArF의 초점심도는 매질 굴절률에 따라 이 단순식과 달라진다. 위 막대는 방향성만 보이는 비교다.</div>
+
+<h2>13-5 멀티패터닝: 장비 한계를 공정 단계로 넘는 길</h2>
+<p>ArF 액침의 단일 노광 한계 부근인 20~40nm대 선을 만들려면 노광을 나눠 여러 번 한다. 대표 방식이 SADP(Self-Aligned Double Patterning)다. 한 번 노광한 심지 패턴 양쪽 옆면에 얇은 막(스페이서)을 올리고, 심지를 없애면 스페이서 두 줄이 남아 피치가 절반이 된다. 같은 과정을 한 번 더 하는 SAQP(Quadruple)는 피치를 4분의 1로 줄인다.</p>
+<p>예를 들어 80nm 피치(반피치 40nm)를 SADP로 나누면 40nm 피치(반피치 20nm), SAQP로 나누면 20nm 피치(반피치 10nm)가 된다. 대가는 공정 단계다. 증착·식각·세정이 층마다 추가되어 12장에서 본 사이클 타임과 장비 대수를 모두 늘린다. EUV는 이 단계를 노광 한 번으로 줄이기 때문에 층 수가 많은 구간에서 투자 효율이 높다.</p>
+<div class="ft">그림 13-5 SADP: 한 번의 노광으로 피치 절반</div><svg viewBox="0 0 520 190" class="fig"><g transform="translate(4,0)"><text x="60" y="16" class="ax" text-anchor="middle">① 노광으로 심지 패턴</text><rect x="0" y="90" width="120" height="14" fill="#eee" stroke="#888"/><rect x="16" y="60" width="16" height="30" fill="#888"/><rect x="68" y="60" width="16" height="30" fill="#888"/></g><g transform="translate(132,0)"><text x="60" y="16" class="ax" text-anchor="middle">② 측벽 스페이서 증착</text><rect x="0" y="90" width="120" height="14" fill="#eee" stroke="#888"/><rect x="16" y="60" width="16" height="30" fill="#888"/><rect x="68" y="60" width="16" height="30" fill="#888"/><rect x="10" y="66" width="6" height="24" fill="#E2231A"/><rect x="32" y="66" width="6" height="24" fill="#E2231A"/><rect x="62" y="66" width="6" height="24" fill="#E2231A"/><rect x="84" y="66" width="6" height="24" fill="#E2231A"/></g><g transform="translate(260,0)"><text x="60" y="16" class="ax" text-anchor="middle">③ 심지 제거</text><rect x="0" y="90" width="120" height="14" fill="#eee" stroke="#888"/><rect x="10" y="66" width="6" height="24" fill="#E2231A"/><rect x="32" y="66" width="6" height="24" fill="#E2231A"/><rect x="62" y="66" width="6" height="24" fill="#E2231A"/><rect x="84" y="66" width="6" height="24" fill="#E2231A"/></g><g transform="translate(388,0)"><text x="60" y="16" class="ax" text-anchor="middle">④ 스페이서를 마스크로 식각</text><rect x="0" y="90" width="120" height="14" fill="#eee" stroke="#888"/><rect x="10" y="66" width="6" height="24" fill="#111"/><rect x="32" y="66" width="6" height="24" fill="#111"/><rect x="62" y="66" width="6" height="24" fill="#111"/><rect x="84" y="66" width="6" height="24" fill="#111"/></g><text x="4" y="140" class="ax">한 번 노광한 선 하나가 양쪽 스페이서 두 줄이 되어, 피치가 절반이 된다(SADP)</text><text x="4" y="160" class="ax">이 과정을 한 번 더 하면 4분의 1(SAQP). 단계마다 증착·식각이 추가되어 원가가 늘어난다</text></svg><div class="src">자료: 자체 작성</div>
+
+<h2>13-6 감광막·마스크·펠리클: 장비 밖의 소재</h2>
+<p>감광막은 빛을 받은 부분의 용해도가 바뀌는 고분자 막이다. ArF·EUV 세대에는 빛이 만든 산이 화학반응을 증폭시키는 화학증폭형(Chemically Amplified) 감광막을 쓴다. 감광막이 얇아지고 해상도가 높아질수록 선 가장자리가 울퉁불퉁해지는 문제와 노광량 문제가 함께 커져, 소재 개발이 장비 못지않은 병목이다.</p>
+<p>마스크는 석영 기판(블랭크마스크) 위에 패턴을 새긴 원판이다. EUV 마스크는 빛을 투과시키지 못하므로 다층 반사막 위에 흡수체를 올린 반사형이다. 마스크 표면에 먼지가 앉으면 모든 칩에 불량이 반복되므로 얇은 보호막 펠리클(Pellicle)을 씌운다. EUV용 펠리클은 13.5nm 빛을 얼마나 투과시키느냐가 핵심 과제로 꼽힌다. 국내에서는 동진쎄미켐이 EUV·KrF 포토레지스트, 삼양엔씨켐이 KrF·ArF 포토레지스트 폴리머, 에스앤에스텍이 블랭크마스크를 주력으로 한다.</p>
+
+<h2>13-7 High-NA EUV: 0.33에서 0.55로</h2>
+<p>High-NA EUV는 NA를 0.55로 올린 장비로, ASML의 EXE 시리즈다. 해상도 목표는 8nm이며, 필드가 반으로 줄어(마스크를 한 방향 4배, 다른 방향 8배로 축소하는 아나모픽 광학) 더 많은 노광이 필요해 스테이지 속도를 높여 보완했다. ASML 자료에 따르면 EXE:5000은 시간당 185장 이상을 노광할 수 있다.</p>
+<p>ASML은 2023년 12월 Intel에 High-NA EUV 첫 장비(EXE:5000)의 첫 모듈을 출하했다. 이 장비는 연구·개발용 시험 장비이며, 양산용은 EXE:5200 이후 단계로 예정되어 있다.고객별 도입 시기는 노드 로드맵과 장비 가격의 균형에 달려 있다.</p>
+
+<h2>13-8 산업 연결: ASML 독점과 고객 집중</h2>
+<p>EUV 노광 장비를 상업적으로 공급하는 회사는 네덜란드 ASML 하나다. ASML의 2024년 실적(2025년 1월 29일 발표)에서 EUV 장비 매출은 83억 유로, 매출 인식 대수는 44대(NXE·EXE 합산)였고, 총매출 283억 유로 중 EUV가 약 30%를 차지했다. 고객은 첨단 로직 파운드리(TSMC 등)와 메모리 제조사(삼성전자, SK하이닉스)에 한정된다. 장비 인도 시점이 곧 고객의 노드 전환 시점과 겹치므로, ASML의 수주·출하 동향은 고객 설비투자의 선행 지표로 읽힌다.</p>
+<p>국내 관련 업체는 노광기 본체가 아니라 소재 쪽에 있다. 동진쎄미켐의 EUV·KrF 포토레지스트, 삼양엔씨켐의 KrF·ArF 포토레지스트 소재, 에스앤에스텍의 블랭크마스크가 국내 노광 소재 업체다. 노광 장비 대수가 늘면 소재 수요도 따라 늘지만, EUV 층 비중이 커질수록 소재의 EUV 대응 여부가 국내 업체 실적을 가른다. 업체별 근거는 장비 분류를 따른다.</p>
+
+<h2>13-9 재무 연결: EUV 한 대의 가격과 감가상각 부담</h2>
+<p>ASML의 2024년 발표 숫자로 계산하면 EUV 한 대(NXE와 High-NA EXE 합산)의 매출 인식 평균은 83억 유로 ÷ 44대 ≈ 189백만 유로다. 이는 매출을 대수로 나눈 평균이라 개별 장비 가격과 같지 않다.</p>
+<table><thead><tr><th>항목</th><th>계산</th><th>결과</th></tr></thead><tbody>
+<tr><td>EUV 장비 매출(2024)</td><td>ASML 발표</td><td>83억 유로</td></tr>
+<tr><td>매출 인식 대수(2024)</td><td>ASML 발표</td><td>44대</td></tr>
+<tr><td>평균 매출/대</td><td>8,300 ÷ 44</td><td>약 189백만 유로</td></tr>
+<tr><td>연간 감가상각(정액 7년 가정)</td><td>189 ÷ 7</td><td>약 27백만 유로/년</td></tr>
+<tr><td>월 1.5만 장 처리 가정 시 웨이퍼당 감가</td><td>26.9백만 ÷ (15,000×12)</td><td>약 150유로/장(노광 한 층)</td></tr>
+</tbody></table>
+<div class="src">자료: ASML(2024 실적 발표), 자체 추정(감가 연수·처리량은 예시값)</div>
+<p>이 예시에서 EUV 한 층의 장비 감가만 웨이퍼 한 장당 백수십 유로가 든다. EUV 층이 늘면 이 금액이 층 수만큼 쌓이며, 멀티패터닝 대신 EUV를 쓰는 선택이 단계 수 절감과 장비 가격 사이의 비교로 결정된다. 장비 가격 자체의 실제 계약 숫자는 비공개이므로 27장에서는 공시된 유형자산 감가상각비로 접근한다.</p>
+
+<h2>13-10 확인 문제</h2>
+<details><summary>Q1. ArF 액침(193nm, NA 1.35)의 k<sub>1</sub> 이론 한계 0.25에서 반피치는?</summary><div>193 × 0.25 ÷ 1.35 = 35.7nm. 이보다 가는 선은 멀티패터닝이 필요하다.</div></details>
+<details><summary>Q2. EUV 0.33NA에서 k<sub>1</sub>=0.35를 쓰면 반피치는?</summary><div>13.5 × 0.35 ÷ 0.33 = 14.3nm. k<sub>1</sub>을 0.40에서 0.35로 줄이면 약 2nm 더 가늘어진다.</div></details>
+<details><summary>Q3. NA 0.33 → 0.55일 때 해상도와 초점심도는 각각 몇 배?</summary><div>해상도는 0.33÷0.55 = 0.6배(더 가늘어짐), 초점심도는 0.36배(좁아짐). 해상도 이득과 평탄도 부담이 함께 온다.</div></details>
+<details><summary>Q4. 80nm 피치를 SAQP로 나누면 피치와 반피치는?</summary><div>피치 20nm, 반피치 10nm. 노광은 한 번이지만 증착·식각 단계는 SADP의 두 배로 쌓인다.</div></details>
+<details><summary>Q5. ASML 2024년 EUV 매출 83억 유로, 44대일 때 평균 매출은? 정액 8년이면 연간 감가는?</summary><div>8,300 ÷ 44 ≈ 189백만 유로, 8년이면 189 ÷ 8 ≈ 24백만 유로/년. 감가 연수가 길수록 연간 부담은 줄지만 기술 교체 주기가 짧아 실제 상각은 빨라질 수 있다.</div></details>
+
+<h2>근거</h2>
+<ol class="foot">
+<li>J. Plummer, M. Deal, P. Griffin, Silicon VLSI Technology, Prentice Hall(2000), 리소그래피 장</li>
+<li>G. May, S. Sze, Fundamentals of Semiconductor Fabrication, Wiley(2004), 4장</li>
+<li>M. Quirk, J. Serda, Semiconductor Manufacturing Technology(2001), 1~5장</li>
+<li>C. Hu, Modern Semiconductor Devices for Integrated Circuits(2010), 3장</li>
+<li>서울대 전기정보공학부 430.805 반도체미세공정</li>
+<li>ASML, 5 things you should know about High NA EUV lithography(2024): https://www.asml.com/en/news/stories/2024/5-things-high-na-euv — 13.5nm·193nm, NA 0.33→0.55, 8nm, 185장/시간, 2023년 12월 Intel 첫 모듈 출하</li>
+<li>ASML 2024 4분기 실적 발표(2025-01-29): https://www.asml.com/en/news/press-releases/2025/q4-2024-financial-results — 총매출 283억 유로, EUV 장비 매출 83억 유로(44대, NXE·EXE 합산: 투자자 발표 자료 https://www.sec.gov/Archives/edgar/data/937966/000093796625000003/a2025_01x29presentationi.htm)</li>
+<li>ASML 2024 연차보고서(2025-03-05 공개): https://www.asml.com/en/news/press-releases/2025/asml-publishes-2024-annual-reports</li>
+<li>장비·소재 분류: output/semi_equip_taxonomy/taxonomy_v1.md, merged.json(신뢰도 H 업체만)</li>
+<li>조회일 2026-12-18. 해상도·초점심도·감가 숫자는 교재 식에 예시값을 넣은 계산이며 ASML·고객의 공시 값이 아니다. 빌더: tools/semi_book/c13.py</li>
+</ol>
+<div style="margin-top:60px"><div class="nav"><a href="20261218_12장_공정흐름_claude.html">← 12장 공정 흐름 한눈에</a><a href="20261218_14장_식각_증착_claude.html">14장 식각·증착·산화·이온주입 →</a></div></div></main></body></html>

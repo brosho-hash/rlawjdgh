@@ -1,0 +1,144 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>18장 아날로그 회로 기초 — 반도체 기초 교재</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet"><style>
+:root{--red:#E2231A;--ink:#111;--g:#666;--line:#ddd}
+body{margin:0;background:#fff;color:var(--ink);font-family:'IBM Plex Sans KR','Malgun Gothic',sans-serif;font-size:16px;line-height:1.8}
+main{max-width:900px;margin:0 auto;padding:40px 28px 100px}
+h1,h2,.big{font-family:'Noto Serif KR',serif;font-weight:700}
+h1{font-size:34px;line-height:1.35;margin:6px 0 12px}
+h2{font-size:24px;margin:72px 0 4px;padding-top:16px;border-top:1px solid var(--ink)}
+h3{font-size:17px;margin:28px 0 4px}
+.tag{font-size:12.5px;color:var(--g);letter-spacing:.03em}
+.nav{display:flex;justify-content:space-between;font-size:13px;margin-bottom:22px}
+.lead{font-size:19px} .lead b{color:var(--red);font-weight:600}
+.kpis{display:flex;gap:48px;flex-wrap:wrap;margin:26px 0} .kpis .big{font-size:30px;line-height:1.2} .kpis small{display:block;color:var(--g);font-size:13px}
+.eq{font-family:'Cambria Math','Times New Roman',serif;font-size:21px;text-align:center;margin:20px 0 6px}
+.eqn{text-align:center;font-size:13px;color:var(--g);margin-bottom:14px}
+.fig{width:100%;height:auto;display:block;margin:10px 0 0}
+.ax{font-family:'IBM Plex Sans KR',sans-serif;font-size:12px;fill:#333}
+.ax2{font-size:13px;color:#333;text-align:center}
+.ft{font-weight:600;font-size:15px;margin-top:26px}
+.src{font-size:12px;color:var(--g);margin-top:4px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px} .two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.note{font-size:13.5px;color:#444;border-left:2px solid var(--red);padding-left:12px;margin:16px 0}
+table{border-collapse:collapse;font-size:14px;width:100%;margin-top:10px} th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top} th{border-bottom:1px solid var(--ink);font-weight:600}
+details{border-bottom:1px solid var(--line);padding:10px 0} summary{cursor:pointer;font-weight:500} details div{margin-top:6px;color:#333}
+.foot{font-size:12.5px;color:var(--g)} .foot li{margin:3px 0;word-break:break-all}
+a{color:var(--ink)}
+</style></head><body><main><div class="tag">반도체 기초 교재 · 회로 · 18장 · v1 · 2026-12-18 · <a href="index.html">노드맵</a></div><div class="nav"><a href="20261218_17장_디지털IC_claude.html">← 17장 디지털 집적회로: 지연·전력·배선</a><a href="20261218_19장_혼성신호IC_claude.html">19장 아날로그·혼성신호 IC →</a></div>
+<h1>18장 아날로그 회로 기초: 트랜지스터 하나의 이득 g<sub>m</sub>r<sub>o</sub>에서 연산증폭기까지</h1>
+<p class="lead">아날로그 회로는 9장의 MOSFET을 포화 영역에 바이어스하고 작은 교류 신호를 증폭하는 회로다. 이 장에서 남길 것은 <b>공통소스 이득 −g<sub>m</sub>(R<sub>D</sub>∥r<sub>o</sub>), 전류거울과 차동쌍, 밀러 효과가 대역을 깎는 방식</b>이다. 19장의 ADC·PLL·SerDes는 모두 이 블록들을 쌓은 것이다.</p>
+<div class="kpis">
+ <div><div class="big">−g<sub>m</sub>(R<sub>D</sub>∥r<sub>o</sub>)</div><small>공통소스 전압 이득<br>예시 소자에서 −8.9배</small></div>
+ <div><div class="big">80배</div><small>한 단이 낼 수 있는 최대 이득 g<sub>m</sub>r<sub>o</sub><br>(R<sub>D</sub> → ∞)</small></div>
+ <div><div class="big" style="color:var(--red)">C<sub>GD</sub>(1+|A<sub>v</sub>|)</div><small>밀러 효과: 입력 쪽에서 본<br>피드백 용량</small></div>
+</div>
+<div class="tag">앞 장: <a href="20261218_09장_MOSFET_claude.html">9장 MOSFET 동작과 전류식</a> · <a href="20261218_05장_회로이론_claude.html">5장 회로이론 핵심</a> &nbsp;|&nbsp; 뒷 장: <a href="20261218_19장_혼성신호IC_claude.html">19장 아날로그·혼성신호 IC</a></div>
+
+<h2>18-1 바이어스: 직류 동작점을 먼저 잡는다</h2>
+<p>증폭기에 신호를 넣기 전에 모든 트랜지스터가 포화 영역에 있도록 직류 전압과 전류를 정한다. 이를 바이어스(Bias)라 하고 정해진 점을 동작점(Operating Point)이라 한다. 9장의 예시 소자(k′=200µA/V², W/L=10, V<sub>T</sub>=0.5V)에서 V<sub>GS</sub>=1.0V를 주면 I<sub>D</sub>=250µA다.</p>
+<p>드레인에 저항 R<sub>D</sub>=10kΩ을 달고 V<sub>DD</sub>=3.3V를 쓰면 R<sub>D</sub>에 2.5V가 떨어져 드레인 전압은 0.8V가 된다. 포화 조건 V<sub>DS</sub> ≥ V<sub>GS</sub> − V<sub>T</sub> = 0.5V를 만족하므로 이 동작점은 유효하다. 신호가 커져 드레인 전압이 0.5V 아래로 내려가면 선형 영역으로 들어가 이득이 급격히 줄어든다. 출력 스윙(Swing)의 한계가 바이어스에서 정해지는 것이다.</p>
+<div class="ft">그림 18-1 공통소스 증폭기: 게이트에 신호를 넣고 드레인 저항에서 출력을 읽는 구조</div><svg viewBox="0 0 520 260" class="fig">
+<line x1="40" y1="20" x2="500" y2="20" stroke="#111"/><text x="500" y="14" class="ax" text-anchor="end">V_DD</text>
+<line x1="300" y1="20" x2="300" y2="52" stroke="#111"/><rect x="288" y="52" width="24" height="56" fill="#fff" stroke="#111"/><text x="322" y="86" class="ax">R_D = 10kΩ</text>
+<line x1="300" y1="108" x2="300" y2="150" stroke="#111"/><circle cx="300" cy="130" r="4" fill="#111"/><line x1="300" y1="130" x2="420" y2="130" stroke="#111"/><text x="428" y="134" class="ax" fill="#E2231A">v_out</text>
+<rect x="258" y="150" width="30" height="50" fill="#eee" stroke="#E2231A" stroke-width="1.8"/><text x="273" y="180" class="ax" text-anchor="middle" fill="#E2231A">M1</text>
+<line x1="300" y1="150" x2="300" y2="160" stroke="#111"/><line x1="288" y1="160" x2="300" y2="160" stroke="#111"/><line x1="288" y1="190" x2="300" y2="190" stroke="#111"/><line x1="300" y1="190" x2="300" y2="236" stroke="#111"/>
+<line x1="250" y1="175" x2="258" y2="175" stroke="#111"/><line x1="120" y1="175" x2="250" y2="175" stroke="#111"/><text x="40" y="168" class="ax" fill="#E2231A">v_in</text><line x1="60" y1="175" x2="120" y2="175" stroke="#111"/>
+<text x="130" y="150" class="ax">V_GS = V_T + V_ov (바이어스) + 작은 교류 v_in</text>
+<line x1="270" y1="236" x2="330" y2="236" stroke="#111"/><text x="340" y="240" class="ax">접지</text>
+<text x="40" y="250" class="ax">드레인 전류 I_D = 250µA가 R_D에 2.5V를 떨어뜨린다</text></svg><div class="src">자료: Razavi(2021), 자체 작성</div>
+
+<h2>18-2 공통소스 이득의 유도</h2>
+<p>9-7절의 소신호 모델에서 드레인 전류 변화는 g<sub>m</sub>v<sub>gs</sub>이고, 이 전류는 R<sub>D</sub>와 r<sub>o</sub>를 병렬로 지나간다. 입력은 게이트로 직접 들어가므로 v<sub>gs</sub> = v<sub>in</sub>이다.</p>
+<div class="eq">v<sub>out</sub> = −g<sub>m</sub>v<sub>in</sub>·(R<sub>D</sub> ∥ r<sub>o</sub>)</div>
+<div class="eqn">부호 −: 게이트 전압이 오르면 전류가 늘어 R<sub>D</sub>에서 전압이 더 떨어지므로 출력은 내려간다(반전)</div>
+<p>따라서 이득은 다음과 같다.</p>
+<div class="eq">A<sub>v</sub> = v<sub>out</sub>/v<sub>in</sub> = −g<sub>m</sub>(R<sub>D</sub> ∥ r<sub>o</sub>) = −g<sub>m</sub>R<sub>D</sub>r<sub>o</sub>/(R<sub>D</sub> + r<sub>o</sub>)</div>
+<p>R<sub>D</sub>를 키우면 이득이 늘지만 r<sub>o</sub>에서 막힌다. R<sub>D</sub> → ∞(이상적 전류원 부하)일 때 |A<sub>v</sub>| = g<sub>m</sub>r<sub>o</sub>이고, 이 값을 진성 이득(Intrinsic Gain)이라 한다. g<sub>m</sub> = 2I<sub>D</sub>/V<sub>ov</sub>, r<sub>o</sub> = 1/(λI<sub>D</sub>)이므로 g<sub>m</sub>r<sub>o</sub> = 2/(λV<sub>ov</sub>)이고, 전류를 바꿔도 변하지 않는다.</p>
+<div class="ft">그림 18-2 R_D를 키워도 이득은 g_m·r_o = 80에서 포화</div><svg viewBox="0 0 520 300" class="fig"><defs><clipPath id="lc1"><rect x="56" y="30" width="454" height="230"/></clipPath></defs><line x1="56" y1="260" x2="510" y2="260" stroke="#111"/><line x1="56" y1="260" x2="56" y2="28" stroke="#111"/><text x="56.0" y="276" class="ax" text-anchor="middle">0</text><text x="167.0" y="276" class="ax" text-anchor="middle">50</text><text x="278.0" y="276" class="ax" text-anchor="middle">100</text><text x="389.0" y="276" class="ax" text-anchor="middle">150</text><text x="500.0" y="276" class="ax" text-anchor="middle">200</text><text x="50" y="264.0" class="ax" text-anchor="end">0</text><text x="50" y="208.0" class="ax" text-anchor="end">20</text><text x="50" y="152.0" class="ax" text-anchor="end">40</text><text x="50" y="96.0" class="ax" text-anchor="end">60</text><text x="50" y="40.0" class="ax" text-anchor="end">80</text><text x="508" y="292" class="ax" text-anchor="end">R_D (kΩ)</text><text x="6" y="14" class="ax">|A_v|</text><polyline points="56.0,260.0 64.9,249.3 73.8,239.6 82.6,230.8 91.5,222.7 100.4,215.2 109.3,208.3 118.2,201.9 127.0,196.0 135.9,190.5 144.8,185.3 153.7,180.5 162.6,176.0 171.4,171.8 180.3,167.8 189.2,164.0 198.1,160.4 207.0,157.1 215.8,153.9 224.7,150.9 233.6,148.0 242.5,145.3 251.4,142.7 260.2,140.2 269.1,137.8 278.0,135.6 286.9,133.4 295.8,131.3 304.6,129.3 313.5,127.4 322.4,125.6 331.3,123.8 340.2,122.2 349.0,120.5 357.9,119.0 366.8,117.5 375.7,116.0 384.6,114.6 393.4,113.2 402.3,111.9 411.2,110.7 420.1,109.4 429.0,108.3 437.8,107.1 446.7,106.0 455.6,104.9 464.5,103.9 473.4,102.9 482.2,101.9 491.1,100.9 500.0,100.0" fill="none" stroke="#E2231A" stroke-width="1.7" clip-path="url(#lc1)"/><text x="498.0" y="94.0" class="ax" text-anchor="end" fill="#E2231A">|A_v|</text><line x1="56" y1="20" x2="510" y2="20" stroke="#888" stroke-dasharray="4 3"/><text x="500" y="38" class="ax" text-anchor="end">g_m·r_o = 80 (상한)</text></svg><div class="src">자료: 자체 추정(g_m=1mA/V, r_o=80kΩ 예시값)</div>
+
+<h2>18-3 숫자로 확인: 공통소스 한 단</h2>
+<table><thead><tr><th>항목</th><th>계산</th><th>결과</th></tr></thead><tbody>
+<tr><td>g<sub>m</sub></td><td>2 × 250µA / 0.5V</td><td>1mA/V</td></tr>
+<tr><td>r<sub>o</sub></td><td>1 / (0.05 × 250µA)</td><td>80kΩ</td></tr>
+<tr><td>R<sub>D</sub>∥r<sub>o</sub></td><td>10k × 80k / 90k</td><td>8.89kΩ</td></tr>
+<tr><td>전압 이득</td><td>−1m × 8.89k</td><td>−8.89배(약 19dB)</td></tr>
+<tr><td>R<sub>D</sub> = 80kΩ로 키우면</td><td>−1m × 40k</td><td>−40배, 단 80kΩ × 250µA = 20V라 V<sub>DD</sub> 3.3V에서는 불가</td></tr>
+</tbody></table>
+<div class="src">자료: 자체 추정(예시값)</div>
+<p>마지막 줄이 설계의 핵심 제약이다. 이득을 올리려고 R<sub>D</sub>를 키우면 직류 전압 강하가 전원 전압을 넘는다. 그래서 집적회로는 저항 대신 트랜지스터로 만든 전류원을 부하로 쓴다. 전류원은 직류 전압 강하가 작으면서 소신호 저항은 크다.</p>
+
+<h2>18-4 소스 팔로어와 캐스코드</h2>
+<p>소스 팔로어(Source Follower, 공통드레인)는 게이트로 입력하고 소스에서 출력한다. 부하 R<sub>L</sub>=1kΩ일 때 전압 이득은 g<sub>m</sub>R<sub>L</sub>/(1 + g<sub>m</sub>R<sub>L</sub>) = 0.5로 1보다 작지만, 출력 저항이 약 1/g<sub>m</sub> = 1kΩ으로 낮다. 이득이 목적이 아니라 큰 부하나 다음 단을 구동하는 버퍼(Buffer)가 목적이다.</p>
+<p>캐스코드(Cascode)는 공통소스 트랜지스터 M1 위에 게이트를 고정 전압에 묶은 M2를 쌓는다. M2가 M1 드레인 전압의 변동을 막아 주므로 출력 저항이 g<sub>m2</sub>r<sub>o2</sub>r<sub>o1</sub>로 커진다. 예시 소자 둘이면 1m × 80k × 80k = 6.4MΩ으로 단일 소자 80kΩ의 80배다. 대가는 트랜지스터 하나 분량의 전압 여유(V<sub>DD</sub> 중 약 V<sub>ov</sub> 이상)가 줄어드는 것이다. 미세 공정에서 전원 전압이 낮아질수록 이 여유를 확보하기 어렵다.</p>
+<table><thead><tr><th>구조</th><th>전압 이득</th><th>출력 저항</th><th>쓰임</th></tr></thead><tbody>
+<tr><td>공통소스</td><td>−g<sub>m</sub>(R<sub>D</sub>∥r<sub>o</sub>)</td><td>R<sub>D</sub>∥r<sub>o</sub></td><td>이득단</td></tr>
+<tr><td>소스 팔로어</td><td>g<sub>m</sub>R<sub>L</sub>/(1+g<sub>m</sub>R<sub>L</sub>) &lt; 1</td><td>≈ 1/g<sub>m</sub></td><td>버퍼</td></tr>
+<tr><td>캐스코드</td><td>−g<sub>m1</sub>R<sub>out</sub></td><td>≈ g<sub>m2</sub>r<sub>o2</sub>r<sub>o1</sub></td><td>고이득·고출력 저항</td></tr>
+</tbody></table>
+<div class="src">자료: Razavi(2021)</div>
+
+<h2>18-5 전류거울: 한 번 만든 전류를 복사</h2>
+<p>전류거울(Current Mirror)은 두 트랜지스터의 게이트와 소스를 공통으로 묶어 같은 V<sub>GS</sub>를 걸고, 한쪽 M1을 기준 전류 I<sub>ref</sub>로 구동하는 회로다. 두 소자의 V<sub>GS</sub>가 같으므로 포화 전류식에서 전류비는 W/L 비로 정해진다.</p>
+<div class="eq">I<sub>out</sub> = [(W/L)<sub>2</sub> / (W/L)<sub>1</sub>] · I<sub>ref</sub></div>
+<p>I<sub>ref</sub>=100µA, M1의 W/L=10, M2의 W/L=40이면 I<sub>out</sub>=400µA다. 공정이 바뀌어 k′나 V<sub>T</sub>가 변해도 같은 칩 위의 두 소자는 같이 변하므로 비율이 유지된다. 칩 하나에 기준 전류 하나만 만들고 수십 곳에 복사하는 방식이 쓰이는 이유다. 오차 원인은 λ다. M2의 V<sub>DS</sub>가 M1과 다르면 (1+λV<sub>DS</sub>) 항 때문에 전류가 어긋난다.</p>
+<div class="ft">그림 18-3 전류거울: 같은 V_GS와 W/L 비로 기준 전류를 4배 복사</div><svg viewBox="0 0 520 250" class="fig"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#888"/></marker></defs>
+<line x1="40" y1="20" x2="480" y2="20" stroke="#111"/><text x="480" y="14" class="ax" text-anchor="end">V_DD</text>
+<line x1="150" y1="20" x2="150" y2="60" stroke="#111"/><text x="160" y="44" class="ax">I_ref = 100µA</text>
+<line x1="150" y1="60" x2="150" y2="100" stroke="#111"/><rect x="100" y="100" width="100" height="34" fill="#fff" stroke="#111"/><text x="150.0" y="122.0" class="ax" text-anchor="middle" fill="#111">M1 (W/L=10)</text>
+<line x1="150" y1="134" x2="150" y2="220" stroke="#111"/>
+<line x1="100" y1="85" x2="60" y2="85" stroke="#111"/><line x1="60" y1="85" x2="60" y2="117" stroke="#111"/><line x1="60" y1="117" x2="100" y2="117" stroke="#111"/>
+<line x1="150" y1="85" x2="150" y2="100" stroke="#111"/><circle cx="150" cy="85" r="3" fill="#111"/>
+<line x1="60" y1="117" x2="350" y2="117" stroke="#888" stroke-dasharray="4 3"/><text x="220" y="110" class="ax" fill="#888">같은 V_GS</text>
+<line x1="380" y1="20" x2="380" y2="70" stroke="#111"/><rect x="368" y="70" width="24" height="30" fill="#fff" stroke="#111"/><text x="400" y="88" class="ax">부하</text>
+<line x1="380" y1="100" x2="380" y2="105" stroke="#111"/><rect x="330" y="105" width="100" height="34" fill="#fff" stroke="#E2231A"/><text x="380.0" y="127.0" class="ax" text-anchor="middle" fill="#E2231A">M2 (W/L=40)</text>
+<line x1="380" y1="139" x2="380" y2="220" stroke="#111"/><text x="394" y="180" class="ax" fill="#E2231A">I_out = 400µA</text>
+<line x1="330" y1="122" x2="350" y2="122" stroke="#111"/><line x1="100" y1="220" x2="430" y2="220" stroke="#111"/>
+<text x="40" y="244" class="ax">I_out = (W/L)₂ / (W/L)₁ × I_ref  (λ 무시)</text></svg><div class="src">자료: Razavi(2021), 자체 작성(예시값)</div>
+
+<h2>18-6 차동쌍과 CMRR</h2>
+<p>차동쌍(Differential Pair)은 같은 트랜지스터 둘의 소스를 묶어 꼬리 전류원(Tail Current Source) I<sub>SS</sub> 하나에 연결한 구조다. 두 입력의 차 v<sub>id</sub>만 증폭하고 둘에 같이 실린 신호(공통 모드, 전원·접지 잡음 등)는 억제한다. 대칭이므로 차동 이득은 절반 회로 하나의 공통소스 이득과 같다.</p>
+<div class="eq">A<sub>d</sub> = −g<sub>m</sub>R<sub>D</sub>,  A<sub>cm</sub> = −g<sub>m</sub>R<sub>D</sub> / (1 + 2g<sub>m</sub>R<sub>SS</sub>)</div>
+<div class="eqn">R<sub>SS</sub>: 꼬리 전류원의 출력 저항, r<sub>o</sub>를 무시한 식</div>
+<p>공통 모드 제거비 CMRR(Common-Mode Rejection Ratio)은 |A<sub>d</sub>/A<sub>cm</sub>| = 1 + 2g<sub>m</sub>R<sub>SS</sub>이다. g<sub>m</sub>=1mA/V, R<sub>SS</sub>=100kΩ이면 201배, 20log<sub>10</sub>201 ≈ 46dB다. 꼬리 전류원이 이상적일수록(R<sub>SS</sub>가 클수록) 제거 성능이 좋아지므로 꼬리 전류원에 18-5의 전류거울이나 캐스코드를 쓴다.</p>
+<div class="ft">그림 18-4 꼬리 전류원 저항이 클수록 CMRR 상승</div><svg viewBox="0 0 520 300" class="fig"><defs><clipPath id="lc2"><rect x="56" y="30" width="454" height="230"/></clipPath></defs><line x1="56" y1="260" x2="510" y2="260" stroke="#111"/><line x1="56" y1="260" x2="56" y2="28" stroke="#111"/><text x="56.0" y="276" class="ax" text-anchor="middle">0</text><text x="167.0" y="276" class="ax" text-anchor="middle">50</text><text x="278.0" y="276" class="ax" text-anchor="middle">100</text><text x="389.0" y="276" class="ax" text-anchor="middle">150</text><text x="500.0" y="276" class="ax" text-anchor="middle">200</text><text x="50" y="264.0" class="ax" text-anchor="end">0</text><text x="50" y="189.3" class="ax" text-anchor="end">20</text><text x="50" y="114.7" class="ax" text-anchor="end">40</text><text x="50" y="40.0" class="ax" text-anchor="end">60</text><text x="508" y="292" class="ax" text-anchor="end">R_SS (꼬리 전류원 출력 저항, kΩ)</text><text x="6" y="14" class="ax">CMRR (dB)</text><polyline points="58.2,224.4 64.9,188.7 71.5,172.2 78.2,161.3 84.9,153.1 91.5,146.6 98.2,141.2 104.8,136.6 111.5,132.5 118.2,128.9 124.8,125.6 131.5,122.7 138.1,120.0 144.8,117.5 151.5,115.2 158.1,113.0 164.8,111.0 171.4,109.1 178.1,107.3 184.8,105.6 191.4,104.0 198.1,102.4 204.7,100.9 211.4,99.5 218.1,98.2 224.7,96.9 231.4,95.6 238.0,94.4 244.7,93.3 251.4,92.2 258.0,91.1 264.7,90.0 271.3,89.0 278.0,88.0 284.7,87.1 291.3,86.1 298.0,85.2 304.6,84.4 311.3,83.5 318.0,82.7 324.6,81.9 331.3,81.1 337.9,80.3 344.6,79.6 351.3,78.8 357.9,78.1 364.6,77.4 371.2,76.7 377.9,76.0 384.6,75.4 391.2,74.7 397.9,74.1 404.5,73.5 411.2,72.8 417.9,72.2 424.5,71.7 431.2,71.1 437.8,70.5 444.5,70.0 451.2,69.4 457.8,68.9 464.5,68.3 471.1,67.8 477.8,67.3 484.5,66.8 491.1,66.3 497.8,65.8" fill="none" stroke="#E2231A" stroke-width="1.7" clip-path="url(#lc2)"/><text x="495.8" y="59.8" class="ax" text-anchor="end" fill="#E2231A">CMRR</text></svg><div class="src">자료: 자체 추정(g_m=1mA/V 예시값)</div>
+
+<h2>18-7 주파수 응답과 밀러 효과</h2>
+<p>트랜지스터에는 게이트-소스 용량 C<sub>GS</sub>와 게이트-드레인 용량 C<sub>GD</sub>가 있어 고주파에서 이득이 줄어든다. 공통소스에서 C<sub>GD</sub>는 입력(게이트)과 출력(드레인) 사이에 걸린다. 출력이 입력의 −|A<sub>v</sub>|배로 움직이므로 C<sub>GD</sub> 양단 전압 변화는 입력의 (1+|A<sub>v</sub>|)배가 되고, 입력에서 보면 용량이 그만큼 커진 것과 같다. 이것이 밀러 효과(Miller Effect)다.</p>
+<div class="eq">C<sub>in</sub> = C<sub>GS</sub> + C<sub>GD</sub>(1 + |A<sub>v</sub>|)</div>
+<p>예시: C<sub>GS</sub>=20fF, C<sub>GD</sub>=10fF, |A<sub>v</sub>|=8.89, 신호원 저항 R<sub>S</sub>=10kΩ. 밀러 효과를 빼면 C=30fF이고 입력 극점은 1/(2πR<sub>S</sub>C) ≈ 530MHz다. 포함하면 C<sub>in</sub> = 20 + 10 × 9.89 = 118.9fF이고 극점은 약 134MHz로 내려간다. 이득이 클수록 대역이 줄어 이득과 대역폭이 교환된다. 이득 대역폭 곱(GBW)이 한 단의 성능 지표인 이유다.</p>
+<div class="ft">그림 18-5 밀러 효과로 대역폭이 530MHz에서 134MHz로 감소</div><svg viewBox="0 0 520 300" class="fig"><defs><clipPath id="lc3"><rect x="56" y="30" width="454" height="230"/></clipPath></defs><line x1="56" y1="260" x2="510" y2="260" stroke="#111"/><line x1="56" y1="260" x2="56" y2="28" stroke="#111"/><text x="56.0" y="276" class="ax" text-anchor="middle">6</text><text x="167.0" y="276" class="ax" text-anchor="middle">7</text><text x="278.0" y="276" class="ax" text-anchor="middle">8</text><text x="389.0" y="276" class="ax" text-anchor="middle">9</text><text x="500.0" y="276" class="ax" text-anchor="middle">10</text><text x="50" y="264.0" class="ax" text-anchor="end">-20</text><text x="50" y="210.7" class="ax" text-anchor="end">-10</text><text x="50" y="157.3" class="ax" text-anchor="end">0</text><text x="50" y="104.0" class="ax" text-anchor="end">10</text><text x="50" y="50.7" class="ax" text-anchor="end">20</text><text x="508" y="292" class="ax" text-anchor="end">log₁₀ f (Hz)</text><text x="6" y="14" class="ax">이득 (dB)</text><polyline points="56.0,52.1 60.4,52.1 64.9,52.1 69.3,52.1 73.8,52.1 78.2,52.1 82.6,52.1 87.1,52.1 91.5,52.1 96.0,52.1 100.4,52.1 104.8,52.1 109.3,52.1 113.7,52.1 118.2,52.1 122.6,52.1 127.0,52.1 131.5,52.1 135.9,52.1 140.4,52.1 144.8,52.1 149.2,52.1 153.7,52.1 158.1,52.1 162.6,52.1 167.0,52.1 171.4,52.1 175.9,52.1 180.3,52.1 184.8,52.1 189.2,52.1 193.6,52.1 198.1,52.2 202.5,52.2 207.0,52.2 211.4,52.2 215.8,52.2 220.3,52.2 224.7,52.2 229.2,52.2 233.6,52.3 238.0,52.3 242.5,52.3 246.9,52.3 251.4,52.4 255.8,52.4 260.2,52.5 264.7,52.6 269.1,52.7 273.6,52.8 278.0,52.9 282.4,53.1 286.9,53.3 291.3,53.5 295.8,53.8 300.2,54.1 304.6,54.5 309.1,54.9 313.5,55.5 318.0,56.1 322.4,56.8 326.8,57.7 331.3,58.6 335.7,59.7 340.2,61.0 344.6,62.5 349.0,64.1 353.5,65.9 357.9,67.9 362.4,70.1 366.8,72.5 371.2,75.1 375.7,77.9 380.1,80.9 384.6,84.0 389.0,87.2 393.4,90.6 397.9,94.1 402.3,97.8 406.8,101.5 411.2,105.3 415.6,109.2 420.1,113.1 424.5,117.1 429.0,121.1 433.4,125.2 437.8,129.3 442.3,133.4 446.7,137.5 451.2,141.7 455.6,145.9 460.0,150.1 464.5,154.3 468.9,158.5 473.4,162.8 477.8,167.0 482.2,171.2 486.7,175.5 491.1,179.7 495.6,184.0 500.0,188.2" fill="none" stroke="#888" stroke-width="1.7" clip-path="url(#lc3)"/><text x="498.0" y="182.2" class="ax" text-anchor="end" fill="#888">밀러 효과 없음(530MHz)</text><polyline points="56.0,52.1 60.4,52.1 64.9,52.1 69.3,52.1 73.8,52.1 78.2,52.1 82.6,52.1 87.1,52.1 91.5,52.1 96.0,52.1 100.4,52.1 104.8,52.1 109.3,52.1 113.7,52.1 118.2,52.1 122.6,52.1 127.0,52.1 131.5,52.2 135.9,52.2 140.4,52.2 144.8,52.2 149.2,52.2 153.7,52.2 158.1,52.2 162.6,52.2 167.0,52.3 171.4,52.3 175.9,52.3 180.3,52.3 184.8,52.4 189.2,52.4 193.6,52.5 198.1,52.6 202.5,52.7 207.0,52.8 211.4,52.9 215.8,53.1 220.3,53.3 224.7,53.5 229.2,53.8 233.6,54.1 238.0,54.5 242.5,54.9 246.9,55.4 251.4,56.0 255.8,56.8 260.2,57.6 264.7,58.6 269.1,59.7 273.6,61.0 278.0,62.4 282.4,64.0 286.9,65.8 291.3,67.8 295.8,70.0 300.2,72.4 304.6,75.0 309.1,77.8 313.5,80.7 318.0,83.8 322.4,87.1 326.8,90.4 331.3,94.0 335.7,97.6 340.2,101.3 344.6,105.1 349.0,108.9 353.5,112.9 357.9,116.9 362.4,120.9 366.8,125.0 371.2,129.1 375.7,133.2 380.1,137.3 384.6,141.5 389.0,145.7 393.4,149.9 397.9,154.1 402.3,158.3 406.8,162.5 411.2,166.8 415.6,171.0 420.1,175.2 424.5,179.5 429.0,183.7 433.4,188.0 437.8,192.3 442.3,196.5 446.7,200.8 451.2,205.0 455.6,209.3 460.0,213.6 464.5,217.8 468.9,222.1 473.4,226.3 477.8,230.6 482.2,234.9 486.7,239.1 491.1,243.4 495.6,247.7 500.0,251.9" fill="none" stroke="#E2231A" stroke-width="1.7" clip-path="url(#lc3)"/><text x="498.0" y="245.9" class="ax" text-anchor="end" fill="#E2231A">밀러 효과 포함(134MHz)</text></svg><div class="src">자료: 자체 추정(C_GS=20fF, C_GD=10fF, R_S=10kΩ 예시값)</div>
+
+<h2>18-8 연산증폭기: 블록으로 쓰는 법</h2>
+<p>연산증폭기(Operational Amplifier, op-amp)는 대개 차동쌍 입력단, 이득단, 출력 버퍼를 이은 회로다. 설계자가 아닌 사용자는 이를 개방 이득 A가 매우 큰 차동 증폭기 블록으로 본다. 출력의 일부 β를 입력으로 되돌리는 부귀환(Negative Feedback)을 걸면 폐루프 이득은 A/(1+Aβ)가 된다.</p>
+<p>A=10<sup>4</sup>, 저항 분압으로 β=0.1이면 폐루프 이득은 약 9.99로 이상값 1/β=10에 가깝다. 이득 오차는 저항비가 정하므로 공정·온도 변화에 둔감하다. 대신 이득 대역폭 곱이 유지되어 GBW=10MHz인 연산증폭기에서 이득 10이면 대역은 약 1MHz다.</p>
+<div class="ft">그림 18-6 부귀환 연산증폭기: 폐루프 이득은 1/β로 수렴</div><svg viewBox="0 0 520 190" class="fig"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#888"/></marker></defs>
+<text x="14" y="50" class="ax">V_in</text><line x1="40" y1="45" x2="86" y2="45" stroke="#888" marker-end="url(#ah)"/><circle cx="100" cy="45" r="14" fill="#fff" stroke="#111"/><text x="100" y="50" class="ax" text-anchor="middle">Σ</text>
+<line x1="114" y1="45" x2="170" y2="45" stroke="#888" marker-end="url(#ah)"/><rect x="170" y="26" width="120" height="38" fill="#fff" stroke="#E2231A"/><text x="230.0" y="50.0" class="ax" text-anchor="middle" fill="#E2231A">A(s) = 10⁴</text><line x1="290" y1="45" x2="420" y2="45" stroke="#888" marker-end="url(#ah)"/><text x="430" y="50" class="ax">V_out</text>
+<line x1="360" y1="45" x2="360" y2="130" stroke="#888"/><line x1="360" y1="130" x2="230" y2="130" stroke="#888"/><rect x="150" y="112" width="80" height="36" fill="#fff" stroke="#111"/><text x="190.0" y="135.0" class="ax" text-anchor="middle" fill="#111">β = 0.1</text><line x1="150" y1="130" x2="100" y2="130" stroke="#888"/><line x1="100" y1="130" x2="100" y2="62" stroke="#888" marker-end="url(#ah)"/>
+<text x="112" y="80" class="ax">−</text>
+<text x="14" y="178" class="ax">폐루프 이득 A/(1+Aβ) = 10⁴/1001 ≈ 9.99, 이득 오차를 정하는 것은 A보다 β(저항비)</text></svg><div class="src">자료: Razavi(2021), 자체 작성(예시값)</div>
+
+<h2>18-9 산업 연결: 전력관리칩과 센서 신호처리</h2>
+<p>아날로그·전력 반도체는 디지털과 달리 최소 선폭이 성능을 정하지 않는다. 증폭기 이득은 g<sub>m</sub>r<sub>o</sub>, 즉 소자의 전기적 특성에서 나온다. 전력관리칩(PMIC, Power Management IC)은 배터리 전압을 여러 전압으로 변환한다. 안에는 18-5의 전류거울과 18-8의 오차 증폭기가 들어간다. 센서 인터페이스는 센서의 미약한 신호를 증폭하고 19장의 ADC로 넘긴다.</p>
+<p>대표 업체 Texas Instruments의 2024 회계연도 Form 10-K에서 아날로그 부문 매출은 121.6억달러로 전체 156.4억달러의 약 78%였다. 임베디드 프로세싱(Embedded Processing)은 25.3억달러다. 아날로그 부문 영업이익은 46.1억달러로 영업이익률 37.9%다. 자체 칩 설계와 자체 웨이퍼 공장을 함께 쓰는 사업 모델이다.</p>
+
+<h2>18-10 재무 연결: 구형 공정에서도 이익이 나는 구조</h2>
+<p>디지털 칩은 노드를 낮출수록 칩 면적이 줄어 원가가 낮아진다(9장). 아날로그 회로는 g<sub>m</sub>r<sub>o</sub> = 2/(λV<sub>ov</sub>)에서 보듯 L을 줄이면 λ가 커져 이득이 줄고 전원 전압이 낮아져 스윙 여유도 줄어든다. 면적을 줄여도 성능이 오르지 않으니 공정을 따라 최신 노드로 옮길 이유가 약하다. 그래서 아날로그 업체는 같은 공정과 설비를 오래 쓰며 감가상각이 끝난 설비의 이익을 누리는 구조가 되기 쉽다. 이 구조는 설비투자(CAPEX) 비중과 감가상각 부담을 비교하는 27장에서 공시 숫자로 확인한다.</p>
+
+<h2>18-11 확인 문제</h2>
+<details><summary>Q1. g<sub>m</sub>=2mA/V, r<sub>o</sub>=50kΩ, R<sub>D</sub>=25kΩ인 공통소스의 이득은?</summary><div>R<sub>D</sub>∥r<sub>o</sub> = 25 × 50 / 75 = 16.7kΩ. A<sub>v</sub> = −2m × 16.7k = −33.3배.</div></details>
+<details><summary>Q2. 같은 소자에서 V<sub>ov</sub>를 2배로 하면 g<sub>m</sub>r<sub>o</sub>는?</summary><div>g<sub>m</sub>r<sub>o</sub> = 2/(λV<sub>ov</sub>)이므로 절반이 된다. 이득을 키우려면 V<sub>ov</sub>를 줄이거나 L을 늘려 λ를 낮춘다.</div></details>
+<details><summary>Q3. 기준 전류 50µA, M1의 W/L=5, 출력 전류 300µA를 얻으려면 M2의 W/L은?</summary><div>전류비 6 = (W/L)<sub>2</sub>/5이므로 (W/L)<sub>2</sub> = 30.</div></details>
+<details><summary>Q4. 차동쌍의 g<sub>m</sub>=1mA/V에서 CMRR 60dB를 얻으려면 R<sub>SS</sub>는?</summary><div>60dB = 1000배이므로 1 + 2g<sub>m</sub>R<sub>SS</sub> = 1000, R<sub>SS</sub> ≈ 500kΩ. 단일 소자 r<sub>o</sub>(80kΩ)로는 부족해 캐스코드 전류원이 필요하다.</div></details>
+<details><summary>Q5. |A<sub>v</sub>|=20, C<sub>GD</sub>=5fF이면 입력에서 보이는 밀러 용량은?</summary><div>5f × 21 = 105fF. C<sub>GD</sub> 자체보다 21배 크다.</div></details>
+
+<h2>근거</h2>
+<ol class="foot">
+<li>B. Razavi, Fundamentals of Microelectronics 3e, Wiley(2021), 7~12장(증폭기, 차동쌍, 주파수 응답, 귀환)</li>
+<li>B. Razavi, Design of Analog CMOS Integrated Circuits 2e, McGraw-Hill(2017), 3~7장</li>
+<li>Sedra·Smith, Microelectronic Circuits, Oxford — 증폭기·연산증폭기 단원</li>
+<li>서울대 전기정보공학부 430.207B 기초전자회로 및 실험, 430.301C 아날로그전자회로</li>
+<li>Texas Instruments Form 10-K FY2024(SEC EDGAR): https://www.sec.gov/Archives/edgar/data/97476/000009747625000007/txn-20241231.htm</li>
+<li>조회일 2026-12-18. 그래프·표의 숫자는 9장 예시 소자에 교재식을 적용한 계산값이며 특정 제품의 측정값이 아니다. 빌더: tools/semi_book/c18.py</li>
+</ol>
+<div style="margin-top:60px"><div class="nav"><a href="20261218_17장_디지털IC_claude.html">← 17장 디지털 집적회로: 지연·전력·배선</a><a href="20261218_19장_혼성신호IC_claude.html">19장 아날로그·혼성신호 IC →</a></div></div></main></body></html>

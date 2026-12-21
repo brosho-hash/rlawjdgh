@@ -1,0 +1,125 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>11장 BJT·전력·광소자 개관 — 반도체 기초 교재</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet"><style>
+:root{--red:#E2231A;--ink:#111;--g:#666;--line:#ddd}
+body{margin:0;background:#fff;color:var(--ink);font-family:'IBM Plex Sans KR','Malgun Gothic',sans-serif;font-size:16px;line-height:1.8}
+main{max-width:900px;margin:0 auto;padding:40px 28px 100px}
+h1,h2,.big{font-family:'Noto Serif KR',serif;font-weight:700}
+h1{font-size:34px;line-height:1.35;margin:6px 0 12px}
+h2{font-size:24px;margin:72px 0 4px;padding-top:16px;border-top:1px solid var(--ink)}
+h3{font-size:17px;margin:28px 0 4px}
+.tag{font-size:12.5px;color:var(--g);letter-spacing:.03em}
+.nav{display:flex;justify-content:space-between;font-size:13px;margin-bottom:22px}
+.lead{font-size:19px} .lead b{color:var(--red);font-weight:600}
+.kpis{display:flex;gap:48px;flex-wrap:wrap;margin:26px 0} .kpis .big{font-size:30px;line-height:1.2} .kpis small{display:block;color:var(--g);font-size:13px}
+.eq{font-family:'Cambria Math','Times New Roman',serif;font-size:21px;text-align:center;margin:20px 0 6px}
+.eqn{text-align:center;font-size:13px;color:var(--g);margin-bottom:14px}
+.fig{width:100%;height:auto;display:block;margin:10px 0 0}
+.ax{font-family:'IBM Plex Sans KR',sans-serif;font-size:12px;fill:#333}
+.ax2{font-size:13px;color:#333;text-align:center}
+.ft{font-weight:600;font-size:15px;margin-top:26px}
+.src{font-size:12px;color:var(--g);margin-top:4px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px} .two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.note{font-size:13.5px;color:#444;border-left:2px solid var(--red);padding-left:12px;margin:16px 0}
+table{border-collapse:collapse;font-size:14px;width:100%;margin-top:10px} th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top} th{border-bottom:1px solid var(--ink);font-weight:600}
+details{border-bottom:1px solid var(--line);padding:10px 0} summary{cursor:pointer;font-weight:500} details div{margin-top:6px;color:#333}
+.foot{font-size:12.5px;color:var(--g)} .foot li{margin:3px 0;word-break:break-all}
+a{color:var(--ink)}
+</style></head><body><main><div class="tag">반도체 기초 교재 · 소자 · 11장 · v1 · 2026-12-18 · <a href="index.html">노드맵</a></div><div class="nav"><a href="20261218_10장_스케일링_GAA_claude.html">← 10장 스케일링과 한계: FinFET에서 GAA까지</a><a href="20261218_12장_공정흐름_claude.html">12장 공정 흐름 한눈에 →</a></div>
+<h1>11장 BJT·전력·광소자 개관: MOSFET 밖 소자를 지도 수준으로</h1>
+<p class="lead">메모리와 로직은 MOSFET 하나로 설명되지만 전기차·전원·카메라·광통신은 다른 소자가 맡는다. 이 장에서 남길 것은 <b>BJT의 지수 특성, 전력 소자의 항복전압–온저항 한계, 밴드갭이 정하는 빛의 색</b>이다. 식은 결과 위주로 다루며, 산업 지도를 읽는 데 필요한 만큼만 쓴다.</p>
+<div class="kpis">
+ <div><div class="big">I<sub>C</sub> = I<sub>S</sub>·e<sup>V<sub>BE</sub>/V<sub>T</sub></sup></div><small>BJT 컬렉터 전류<br>베이스 전압에 지수 의존</small></div>
+ <div><div class="big">R<sub>on</sub> ∝ BV²/E<sub>c</sub>³</div><small>전력 소자 이상 한계<br>임계 전계 E<sub>c</sub>가 큰 소재가 유리</small></div>
+ <div><div class="big" style="color:var(--red)">λ = 1.24/E<sub>g</sub></div><small>광자 파장(µm)과 밴드갭(eV)<br>소재가 빛의 색을 정함</small></div>
+</div>
+<div class="tag">앞 장: <a href="20261218_07장_PN접합_claude.html">7장 PN 접합과 금속-반도체 접촉</a>, <a href="20261218_10장_스케일링_GAA_claude.html">10장 스케일링과 한계: FinFET에서 GAA까지</a> &nbsp;|&nbsp; 뒷 장: 14장 식각·증착, 26장 칩당 원가, 28장 가격·재고 사이클과 밸류체인</div>
+
+<h2>11-1 BJT의 구조와 동작</h2>
+<p>BJT(Bipolar Junction Transistor, 양극성 접합 트랜지스터)는 에미터-베이스-컬렉터 세 층의 n-p-n 또는 p-n-p 구조다. 에미터-베이스 접합에 순방향 전압을 주면 에미터의 전자가 베이스로 주입된다. 베이스가 얇아서 대부분의 전자는 재결합하지 않고 컬렉터 쪽 전기장에 쓸려 들어간다. 전자와 정공이 모두 전류에 참여하기 때문에 양극성(Bipolar)이라 부른다.</p>
+<p>MOSFET은 다수 캐리어 하나만 쓰는 단극성 소자이고, 전류를 게이트 전압의 제곱 또는 1제곱으로 조절한다. BJT는 7장 PN 접합의 확산 전류가 그대로 드러나서 전류가 베이스-에미터 전압에 지수로 의존한다.</p>
+<div class="ft">그림 11-1 n-p-n BJT: 에미터에서 컬렉터로 얇은 베이스를 통과하는 전자</div>
+<svg viewBox="0 0 520 220" class="fig"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#888"/></marker></defs><rect x="40" y="60" width="130" height="90" fill="#e6e6e6" stroke="#111"/><text x="105" y="110" class="ax" text-anchor="middle">에미터 n⁺</text><rect x="170" y="60" width="40" height="90" fill="#E2231A" opacity=".8" stroke="#111"/><text x="190" y="170" class="ax" text-anchor="middle" fill="#E2231A">베이스 p(얇음)</text><rect x="210" y="60" width="270" height="90" fill="#f4f4f4" stroke="#111"/><text x="345" y="110" class="ax" text-anchor="middle">컬렉터 n</text><line x1="105" y1="40" x2="105" y2="60" stroke="#111"/><text x="105" y="34" class="ax" text-anchor="middle">E</text><line x1="190" y1="190" x2="190" y2="150" stroke="#111"/><text x="190" y="206" class="ax" text-anchor="middle">B</text><line x1="345" y1="40" x2="345" y2="60" stroke="#111"/><text x="345" y="34" class="ax" text-anchor="middle">C</text><line x1="120" y1="90" x2="330" y2="90" stroke="#888" stroke-width="2" marker-end="url(#ah)"/><text x="260" y="82" class="ax" text-anchor="middle">전자 주입 → 베이스 통과 → 수집</text></svg>
+<div class="src">자료: Neamen(2012), 자체 작성</div>
+
+<h2>11-2 전류 이득 β와 g<sub>m</sub></h2>
+<p>컬렉터 전류는 에미터에서 주입된 전자 확산 전류에서 나오고, 베이스 전류는 베이스에서 재결합하는 정공과 베이스에서 에미터로 역주입되는 정공을 공급한다. 두 전류의 비 β = I<sub>C</sub>/I<sub>B</sub>는 구조가 정한다.</p>
+<div class="eq">I<sub>C</sub> = I<sub>S</sub>·exp(V<sub>BE</sub>/V<sub>T</sub>), &nbsp; β ≈ (D<sub>n</sub>/D<sub>p</sub>)·(N<sub>E</sub>/N<sub>B</sub>)·(W<sub>E</sub>/W<sub>B</sub>)</div>
+<div class="eqn">V<sub>T</sub> = kT/q ≈ 26mV(상온). N<sub>E</sub>/N<sub>B</sub>: 에미터·베이스 도핑비, W<sub>B</sub>: 중성 베이스 폭</div>
+<p>에미터를 고농도로, 베이스를 얇게 하면 β가 커진다. 지수 의존성 덕분에 g<sub>m</sub> = ∂I<sub>C</sub>/∂V<sub>BE</sub> = I<sub>C</sub>/V<sub>T</sub>가 되어 같은 전류에서 MOSFET보다 g<sub>m</sub>이 크다. 1mA에서 BJT는 약 39mA/V이고, V<sub>ov</sub>=0.2V인 MOSFET은 10mA/V다.</p>
+<p>이 성질 때문에 BJT는 정밀 아날로그(기준 전압, 밴드갭 레퍼런스)와 고속 RF에서 남아 있다. 현재의 CMOS 칩 안에서도 기준 전압 회로에는 기생 BJT가 쓰인다. 디지털 로직은 정지 전력이 커서 BJT를 쓰지 않는다.</p>
+<div class="ft">그림 11-2 같은 전류에서 BJT의 트랜스컨덕턴스가 MOSFET보다 큼</div>
+<svg viewBox="0 0 520 300" class="fig"><defs><clipPath id="lc1"><rect x="56" y="30" width="454" height="230"/></clipPath></defs><line x1="56" y1="260" x2="510" y2="260" stroke="#111"/><line x1="56" y1="260" x2="56" y2="28" stroke="#111"/><text x="56.0" y="276" class="ax" text-anchor="middle">0</text><text x="167.0" y="276" class="ax" text-anchor="middle">0.25</text><text x="278.0" y="276" class="ax" text-anchor="middle">0.5</text><text x="389.0" y="276" class="ax" text-anchor="middle">0.75</text><text x="500.0" y="276" class="ax" text-anchor="middle">1</text><text x="50" y="264.0" class="ax" text-anchor="end">0</text><text x="50" y="208.0" class="ax" text-anchor="end">10</text><text x="50" y="152.0" class="ax" text-anchor="end">20</text><text x="50" y="96.0" class="ax" text-anchor="end">30</text><text x="50" y="40.0" class="ax" text-anchor="end">40</text><text x="508" y="292" class="ax" text-anchor="end">전류 (mA)</text><text x="6" y="14" class="ax">g_m (mA/V)</text><polyline points="64.9,255.7 73.8,251.4 82.6,247.0 91.5,242.7 100.4,238.4 109.3,234.1 118.2,229.7 127.0,225.4 135.9,221.1 144.8,216.8 153.7,212.4 162.6,208.1 171.4,203.8 180.3,199.5 189.2,195.1 198.1,190.8 207.0,186.5 215.8,182.2 224.7,177.8 233.6,173.5 242.5,169.2 251.4,164.9 260.2,160.5 269.1,156.2 278.0,151.9 286.9,147.6 295.8,143.2 304.6,138.9 313.5,134.6 322.4,130.3 331.3,125.9 340.2,121.6 349.0,117.3 357.9,113.0 366.8,108.6 375.7,104.3 384.6,100.0 393.4,95.7 402.3,91.4 411.2,87.0 420.1,82.7 429.0,78.4 437.8,74.1 446.7,69.7 455.6,65.4 464.5,61.1 473.4,56.8 482.2,52.4 491.1,48.1 500.0,43.8" fill="none" stroke="#E2231A" stroke-width="1.7" clip-path="url(#lc1)"/><text x="498.0" y="42.0" class="ax" text-anchor="end" fill="#E2231A">BJT: I_C/V_T</text><polyline points="64.9,258.9 73.8,257.8 82.6,256.6 91.5,255.5 100.4,254.4 109.3,253.3 118.2,252.2 127.0,251.0 135.9,249.9 144.8,248.8 153.7,247.7 162.6,246.6 171.4,245.4 180.3,244.3 189.2,243.2 198.1,242.1 207.0,241.0 215.8,239.8 224.7,238.7 233.6,237.6 242.5,236.5 251.4,235.4 260.2,234.2 269.1,233.1 278.0,232.0 286.9,230.9 295.8,229.8 304.6,228.6 313.5,227.5 322.4,226.4 331.3,225.3 340.2,224.2 349.0,223.0 357.9,221.9 366.8,220.8 375.7,219.7 384.6,218.6 393.4,217.4 402.3,216.3 411.2,215.2 420.1,214.1 429.0,213.0 437.8,211.8 446.7,210.7 455.6,209.6 464.5,208.5 473.4,207.4 482.2,206.2 491.1,205.1 500.0,204.0" fill="none" stroke="#888" stroke-width="1.7" clip-path="url(#lc1)"/><text x="498.0" y="198.0" class="ax" text-anchor="end" fill="#888">MOSFET: 2I_D/V_ov (V_ov=0.2V)</text></svg>
+<div class="src">자료: 자체 추정(V<sub>ov</sub>=0.2V, 300K 예시값)</div>
+
+<h2>11-3 전력 소자: 고전압을 견디면서 저항을 낮추는 문제</h2>
+<p>전력 소자는 수백 V 이상을 막고 켜졌을 때 저항(R<sub>on</sub>)이 작아야 한다. 이 둘은 서로 부딪힌다. 높은 전압을 막으려면 드리프트(Drift) 영역을 두껍고 옅게 도핑해야 하는데, 그러면 저항이 커진다. 전력 MOSFET은 구조상 드리프트 영역의 저항이 전체를 좌우한다.</p>
+<p>이상적 한계를 Baliga의 식으로 나타내면 R<sub>on,sp</sub>(단위 면적당 온저항)는 임계 전계 E<sub>c</sub>의 3제곱에 반비례한다.</p>
+<div class="eq">R<sub>on,sp</sub> = 4·BV² / (ε<sub>s</sub>·μ<sub>n</sub>·E<sub>c</sub>³)</div>
+<div class="eqn">BV: 항복전압, E<sub>c</sub>: 임계 전계(항복이 일어나는 전계). 소재의 밴드갭이 크면 E<sub>c</sub>도 큼</div>
+<p>실리콘(Si)의 E<sub>c</sub>는 약 0.3MV/cm, 탄화규소(SiC)는 약 2.5MV/cm, 질화갈륨(GaN)은 약 3.3MV/cm다. 같은 BV에서 SiC의 이론 R<sub>on</sub>은 실리콘의 수백분의 1이다. 그만큼 칩이 작아지고 스위칭 손실도 줄어든다. 소재 비용과 결정 결함 관리가 실리콘보다 어렵다는 점이 상용화 속도를 정한다.</p>
+<div class="ft">그림 11-3 광대역 밴드갭 소재(SiC·GaN)의 이론 온저항 한계는 실리콘의 수백분의 1 이하</div>
+<svg viewBox="0 0 520 300" class="fig"><line x1="66" y1="260" x2="510" y2="260" stroke="#111"/><line x1="66" y1="260" x2="66" y2="12" stroke="#111"/><text x="66" y="276" class="ax" text-anchor="start">100</text><text x="283" y="276" class="ax" text-anchor="middle">1,000</text><text x="500" y="276" class="ax" text-anchor="middle">10,000</text><text x="60" y="264" class="ax" text-anchor="end">10^-5</text><text x="60" y="216" class="ax" text-anchor="end">10^-4</text><text x="60" y="168" class="ax" text-anchor="end">10^-3</text><text x="60" y="120" class="ax" text-anchor="end">10^-2</text><text x="60" y="72" class="ax" text-anchor="end">10^-1</text><text x="60" y="24" class="ax" text-anchor="end">10^0</text><text x="508" y="292" class="ax" text-anchor="end">항복전압 BV (V)</text><text x="74" y="12" class="ax">이상적 R_on,sp (Ω·cm², 로그)</text><polyline points="66.0,162.8 76.8,158.0 87.7,153.2 98.5,148.4 109.4,143.6 120.2,138.8 131.1,134.0 142.0,129.2 152.8,124.4 163.7,119.6 174.5,114.8 185.3,110.0 196.2,105.2 207.0,100.4 217.9,95.6 228.8,90.8 239.6,86.0 250.5,81.2 261.3,76.4 272.1,71.6 283.0,66.8 293.9,62.0 304.7,57.2 315.5,52.4 326.4,47.6 337.2,42.8 348.1,38.0 359.0,33.2 369.8,28.4 380.6,23.6" fill="none" stroke="#888" stroke-width="1.8"/><text x="387" y="15" class="ax" fill="#888">Si</text><polyline points="131.1,255.4 142.0,250.6 152.8,245.8 163.7,241.0 174.5,236.2 185.3,231.4 196.2,226.6 207.0,221.8 217.9,217.0 228.8,212.2 239.6,207.4 250.5,202.6 261.3,197.8 272.1,193.0 283.0,188.2 293.9,183.4 304.7,178.6 315.5,173.8 326.4,169.0 337.2,164.2 348.1,159.4 359.0,154.6 369.8,149.8 380.6,145.0 391.5,140.2 402.3,135.4 413.2,130.6 424.0,125.8 434.9,121.0 445.8,116.2 456.6,111.4 467.5,106.6 478.3,101.8 489.2,97.0 500.0,92.2" fill="none" stroke="#E2231A" stroke-width="1.8"/><text x="387" y="136" class="ax" fill="#E2231A">SiC(4H)</text><polyline points="196.2,257.9 207.0,253.1 217.9,248.3 228.8,243.5 239.6,238.7 250.5,233.9 261.3,229.1 272.1,224.3 283.0,219.5 293.9,214.7 304.7,209.9 315.5,205.1 326.4,200.3 337.2,195.5 348.1,190.7 359.0,185.9 369.8,181.1 380.6,176.3 391.5,171.5 402.3,166.7 413.2,161.9 424.0,157.1 434.9,152.3 445.8,147.5 456.6,142.7 467.5,137.9 478.3,133.1 489.2,128.3 500.0,123.5" fill="none" stroke="#111" stroke-width="1.8"/><text x="387" y="168" class="ax" fill="#111">GaN</text></svg>
+<div class="src">자료: Baliga 식 계산(자체 추정, 교재 물성값)</div>
+
+<h2>11-4 MOSFET과 IGBT: 전도도 변조</h2>
+<p>IGBT(Insulated-Gate Bipolar Transistor, 절연 게이트 양극성 트랜지스터)는 MOSFET 아래에 p층을 더해 정공을 드리프트 영역에 주입한다. 캐리어가 늘어 전도도가 높아지는 전도도 변조(Conductivity Modulation) 덕분에 고전압에서도 온 상태 전압 강하가 작다. 대신 주입된 소수 캐리어가 사라질 때까지 꺼짐이 늦어 스위칭 주파수가 낮다.</p>
+<p>그래서 용도가 나뉜다. 수 kV·대전류의 철도·산업 인버터는 IGBT, 높은 주파수로 작게 만들어야 하는 전원부는 MOSFET이 쓰였고, SiC와 GaN은 두 영역의 경계를 넓히고 있다. 전기차 인버터가 대표적인 이동 지점이다.</p>
+<div class="ft">그림 11-4 IGBT는 MOSFET에 정공 주입층을 더해 온저항을 낮춘 구조</div>
+<svg viewBox="0 0 520 190" class="fig"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#888"/></marker></defs>
+<rect x="20" y="40" width="200" height="110" fill="#fff" stroke="#111"/><text x="120" y="30" class="ax" text-anchor="middle">전력 MOSFET</text>
+<text x="120" y="82" class="ax" text-anchor="middle">게이트 전압으로 켬</text><text x="120" y="104" class="ax" text-anchor="middle">드리프트 영역 저항이 큼</text><text x="120" y="126" class="ax" text-anchor="middle">고전압일수록 R_on 급증</text>
+<rect x="300" y="40" width="200" height="110" fill="#fff" stroke="#E2231A"/><text x="400" y="30" class="ax" text-anchor="middle" fill="#E2231A">IGBT</text>
+<text x="400" y="82" class="ax" text-anchor="middle">MOSFET 게이트 + 아래쪽 p-n-p</text><text x="400" y="104" class="ax" text-anchor="middle">정공이 드리프트에 주입</text><text x="400" y="126" class="ax" text-anchor="middle">전도도 변조로 R_on 감소</text>
+<line x1="222" y1="95" x2="298" y2="95" stroke="#888" marker-end="url(#ah)"/><text x="260" y="85" class="ax" text-anchor="middle">p층 추가</text>
+<text x="400" y="172" class="ax" text-anchor="middle">대가: 소수 캐리어가 빠지는 시간만큼 스위칭 느림</text></svg>
+<div class="src">자료: Hu(2010), 자체 작성</div>
+
+<h2>11-5 광소자: 밴드갭이 빛의 색을 정한다</h2>
+<p>전자가 전도대에서 가전자대로 떨어지며 E<sub>g</sub>에 해당하는 광자를 내면 발광이고, 광자를 받아 전자-정공 쌍이 생기면 수광이다. LED(Light-Emitting Diode)는 순방향 pn 접합에서 재결합으로 빛을 낸다. 레이저 다이오드(Laser Diode)는 거울 공진기와 유도 방출을 더해 같은 위상의 빛을 만든다. 포토다이오드(Photodiode)는 역방향 접합에서 빛으로 생긴 전자-정공을 전류로 모은다.</p>
+<div class="eq">λ(µm) ≈ 1.24 / E<sub>g</sub>(eV)</div>
+<div class="eqn">GaN(3.4eV)은 자외~청색, GaAs(1.42eV)는 적외선, InGaAs(0.75eV)는 광통신 파장</div>
+<p>실리콘은 간접 밴드갭이라 전자-정공 재결합이 빛을 내기 어렵다. 그래서 발광 소자는 GaAs·GaN 같은 직접 밴드갭 화합물로 만들고, 실리콘은 수광(이미지센서, 포토다이오드)에 쓴다. 실리콘 포토닉스는 실리콘 위에 광도파로와 변조기를 만들고, 광원만 화합물 레이저를 붙이는 방식이다.</p>
+<div class="ft">그림 11-5 밴드갭이 작을수록 긴 파장: GaN은 청색, InGaAs는 통신 대역</div>
+<svg viewBox="0 0 520 250" class="fig"><text x="0" y="32" class="ax">InGaAs</text><rect x="90" y="14" width="265" height="26" fill="#E2231A" opacity=".85"/><text x="363" y="32" class="ax">E_g=0.75eV → λ≈1.65µm</text><text x="0" y="76" class="ax">Si</text><rect x="90" y="58" width="177" height="26" fill="#888" opacity=".85"/><text x="275" y="76" class="ax">E_g=1.12eV → λ≈1.11µm</text><text x="0" y="120" class="ax">GaAs</text><rect x="90" y="102" width="140" height="26" fill="#888" opacity=".85"/><text x="238" y="120" class="ax">E_g=1.42eV → λ≈0.87µm</text><text x="0" y="164" class="ax">SiC(4H)</text><rect x="90" y="146" width="61" height="26" fill="#888" opacity=".85"/><text x="159" y="164" class="ax">E_g=3.26eV → λ≈0.38µm</text><text x="0" y="208" class="ax">GaN</text><rect x="90" y="190" width="58" height="26" fill="#E2231A" opacity=".85"/><text x="156" y="208" class="ax">E_g=3.4eV → λ≈0.36µm</text><text x="0" y="240" class="ax">λ(µm) = 1.24 / E_g(eV): 가시광은 0.4~0.7µm, 광통신은 1.3~1.55µm</text></svg>
+<div class="src">자료: Neamen(2012) 물성값, 자체 계산</div>
+
+<h2>11-6 이미지 센서: 포토다이오드 위의 반도체 공정</h2>
+<p>CMOS 이미지 센서(CIS)는 화소마다 포토다이오드와 읽기 트랜지스터를 두고 빛을 전하로 바꿔 전압으로 읽는다. 포토다이오드에 도달한 광자 수에 양자효율(η)을 곱한 만큼의 전자가 쌓이므로 화소가 작아질수록 받는 빛이 줄어 감도가 문제가 된다. 대응이 이면조사(BSI)와 화소 위 마이크로렌즈, 포토다이오드와 로직을 위아래 다른 웨이퍼로 쌓는 적층 구조다.</p>
+<p>이미지센서는 광학·전하 전송 특성을 맞춘 전용 공정을 쓰며, 포토다이오드의 암전류(Dark Current)와 잡음을 낮추는 도핑·결정 품질이 경쟁력을 정한다. 로직 칩의 노드 경쟁과 별도로 화소 크기와 화소 수, 동적 범위가 제품 사양이다.</p>
+<div class="ft">그림 11-6 이면조사 화소: 빛이 렌즈와 필터를 지나 포토다이오드에 도달</div>
+<svg viewBox="0 0 520 240" class="fig"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#888"/></marker></defs>
+<path d="M200,16 L320,16 L300,52 L220,52 Z" fill="#eee" stroke="#888"/><text x="260" y="38" class="ax" text-anchor="middle">마이크로렌즈</text>
+<rect x="190" y="58" width="140" height="20" fill="#d0d0d0" stroke="#888"/><text x="260" y="72" class="ax" text-anchor="middle">컬러 필터(R·G·B)</text>
+<rect x="190" y="84" width="140" height="70" fill="#f4f4f4" stroke="#111"/><text x="260" y="124" class="ax" text-anchor="middle" fill="#E2231A">포토다이오드(광→전하)</text>
+<rect x="190" y="160" width="140" height="30" fill="#e6e6e6" stroke="#111"/><text x="260" y="180" class="ax" text-anchor="middle">트랜지스터·배선(읽기 회로)</text>
+<line x1="260" y1="4" x2="260" y2="84" stroke="#E2231A" stroke-width="2" marker-end="url(#ah)"/><text x="268" y="12" class="ax" fill="#E2231A">빛(광자)</text>
+<text x="260" y="220" class="ax" text-anchor="middle">이면조사(BSI): 배선이 포토다이오드 아래에 있어 빛 손실이 적음</text></svg>
+<div class="src">자료: 자체 작성</div>
+
+<h2>11-7 산업 연결: 전기차 SiC와 이미지센서</h2>
+<p>SiC 전력 반도체의 상용 사례로 널리 알려진 것은 Tesla Model 3다. 2018년 System Plus Consulting 분해 보고서는 Model 3 인버터가 STMicroelectronics의 SiC 모듈 24개를 쓴다고 정리했다. 대형 완성차 가운데 처음 인버터 전체에 SiC 모듈을 적용한 사례라는 소개도 붙었다. 인버터 스위치가 실리콘 IGBT에서 SiC MOSFET으로 바뀌면 효율이 오르고 냉각·배터리 크기를 줄일 수 있어, 주행거리와 부품 원가에 동시에 영향을 준다.</p>
+<p>이미지센서는 소니가 선두다. Gartner는 2024년 소니의 CMOS 이미지센서 점유율을 50.2%로 집계했다. 스마트폰 센서만 보면 TechInsights가 2024년 3분기 소니 55% 이상, 이어 삼성전자 시스템LSI와 OmniVision 순으로 정리했다. </p>
+<p>두 분야는 첨단 로직 노드 경쟁과 다른 경기 사이클을 갖는다. 전력 반도체는 전기차·산업 수요, 이미지센서는 스마트폰 수요에 좌우되며 투자 주기도 각자 다르다. 28장에서 가격·재고 사이클과 밸류체인을 이어서 본다.</p>
+
+<h2>11-8 재무 연결: 첨단 노드 밖의 투자 구조</h2>
+<p>전력·이미지센서 사업은 첨단 로직만큼 미세한 노드에 의존하지 않고, 오히려 웨이퍼 직경(8인치·12인치), 특수 공정, 소재(SiC 기판) 확보가 투자 항목이다. SiC는 기판 결정 성장과 결함 관리가 원가의 큰 부분이므로 설비투자와 함께 소재 수율이 이익률을 가른다. 이 구조에서 가동률이 낮아지면 감가상각 부담이 곧바로 이익률에 반영된다. 비교는 26~27장에서 공시 숫자로 한다.</p>
+
+<h2>11-9 확인 문제</h2>
+<details><summary>Q1. BJT에서 V<sub>BE</sub>를 60mV 올리면 I<sub>C</sub>는 대략 몇 배인가?</summary><div>exp(60/26) ≈ 10배. MOSFET 문턱 아래 기울기 60mV/dec와 같은 확산 전류의 성질이다.</div></details>
+<details><summary>Q2. I<sub>C</sub>=2mA일 때 BJT의 g<sub>m</sub>은? 같은 전류에서 V<sub>ov</sub>=0.2V MOSFET은?</summary><div>BJT: 2mA / 26mV ≈ 77mA/V. MOSFET: 2 × 2mA / 0.2V = 20mA/V. 같은 전류에서 BJT가 약 4배다.</div></details>
+<details><summary>Q3. 임계 전계가 8배 큰 소재는 같은 BV에서 이상적 R<sub>on,sp</sub>이 몇 분의 1인가? (다른 물성은 같다고 가정)</summary><div>E<sub>c</sub>³에 반비례하므로 8³ = 512분의 1이다. 실제 SiC/Si 비는 이동도와 유전율 차이로 수백 배 수준이다(그림 11-3).</div></details>
+<details><summary>Q4. E<sub>g</sub>=1.9eV인 소재의 발광 파장은? 가시광인가?</summary><div>1.24/1.9 ≈ 0.65µm(적색). 가시광이다.</div></details>
+<details><summary>Q5. 실리콘이 LED 소재로 쓰이지 않는 이유는?</summary><div>간접 밴드갭이라 전자-정공 재결합에 포논이 필요해 발광 확률이 낮다. 대신 수광에는 충분해 이미지센서에 쓴다.</div></details>
+
+<h2>근거</h2>
+<ol class="foot">
+<li>D. Neamen, Semiconductor Physics and Devices 4e, McGraw-Hill(2012), 12~15장</li>
+<li>B. Streetman·S. Banerjee, Solid State Electronic Devices 7e, Pearson(2015), 7~8장</li>
+<li>C. Hu, Modern Semiconductor Devices for Integrated Circuits, Pearson(2010), 8장(BJT)</li>
+<li>B. J. Baliga, Fundamentals of Power Semiconductor Devices, Springer(2008)</li>
+<li>서울대 전기정보공학부 430.423 광전자공학, 430.442 전력전자공학</li>
+<li>System Plus Consulting, Tesla Model 3 Inverter with SiC Power Module from STMicroelectronics 분해 보고서(2018-08-17 보도): https://www.globenewswire.com/de/news-release/2018/08/17/1553388/0/en/Complete-Teardown-Report-of-STMicroelectronics-s-Inverter-with-SiC-Power-Module-for-the-Tesla-Model-3.html</li>
+<li>Gartner, 2024 CMOS 이미지센서 점유율(소니 50.2%): https://www.gartner.com/en/documents/6544102</li>
+<li>TechInsights, Smartphone Image Sensor Market Share Q3 2024: https://www.techinsights.com/ko/node/58891</li>
+<li>조회일 2026-12-18. 그래프는 교재 물성값(E<sub>c</sub>, μ, ε)과 식으로 계산한 이상 한계이며 실제 소자 측정값이 아니다. 빌더: tools/semi_book/c11.py</li>
+</ol>
+<div style="margin-top:60px"><div class="nav"><a href="20261218_10장_스케일링_GAA_claude.html">← 10장 스케일링과 한계: FinFET에서 GAA까지</a><a href="20261218_12장_공정흐름_claude.html">12장 공정 흐름 한눈에 →</a></div></div></main></body></html>

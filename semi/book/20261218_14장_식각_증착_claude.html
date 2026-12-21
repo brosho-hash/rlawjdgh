@@ -1,0 +1,115 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>14장 식각·증착·산화·이온주입 — 반도체 기초 교재</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet"><style>
+:root{--red:#E2231A;--ink:#111;--g:#666;--line:#ddd}
+body{margin:0;background:#fff;color:var(--ink);font-family:'IBM Plex Sans KR','Malgun Gothic',sans-serif;font-size:16px;line-height:1.8}
+main{max-width:900px;margin:0 auto;padding:40px 28px 100px}
+h1,h2,.big{font-family:'Noto Serif KR',serif;font-weight:700}
+h1{font-size:34px;line-height:1.35;margin:6px 0 12px}
+h2{font-size:24px;margin:72px 0 4px;padding-top:16px;border-top:1px solid var(--ink)}
+h3{font-size:17px;margin:28px 0 4px}
+.tag{font-size:12.5px;color:var(--g);letter-spacing:.03em}
+.nav{display:flex;justify-content:space-between;font-size:13px;margin-bottom:22px}
+.lead{font-size:19px} .lead b{color:var(--red);font-weight:600}
+.kpis{display:flex;gap:48px;flex-wrap:wrap;margin:26px 0} .kpis .big{font-size:30px;line-height:1.2} .kpis small{display:block;color:var(--g);font-size:13px}
+.eq{font-family:'Cambria Math','Times New Roman',serif;font-size:21px;text-align:center;margin:20px 0 6px}
+.eqn{text-align:center;font-size:13px;color:var(--g);margin-bottom:14px}
+.fig{width:100%;height:auto;display:block;margin:10px 0 0}
+.ax{font-family:'IBM Plex Sans KR',sans-serif;font-size:12px;fill:#333}
+.ax2{font-size:13px;color:#333;text-align:center}
+.ft{font-weight:600;font-size:15px;margin-top:26px}
+.src{font-size:12px;color:var(--g);margin-top:4px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px} .two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.note{font-size:13.5px;color:#444;border-left:2px solid var(--red);padding-left:12px;margin:16px 0}
+table{border-collapse:collapse;font-size:14px;width:100%;margin-top:10px} th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top} th{border-bottom:1px solid var(--ink);font-weight:600}
+details{border-bottom:1px solid var(--line);padding:10px 0} summary{cursor:pointer;font-weight:500} details div{margin-top:6px;color:#333}
+.foot{font-size:12.5px;color:var(--g)} .foot li{margin:3px 0;word-break:break-all}
+a{color:var(--ink)}
+</style></head><body><main><div class="tag">반도체 기초 교재 · 공정 · 14장 · v1 · 2026-12-18 · <a href="index.html">노드맵</a></div><div class="nav"><a href="20261218_13장_리소그래피_claude.html">← 13장 리소그래피</a><a href="20261218_15장_배선_CMP_수율_claude.html">15장 배선·CMP·계측과 수율 →</a></div>
+<h1>14장 식각·증착·산화·이온주입: 막을 쌓고 파고 도핑하는 반복 공정이 3D 소자의 장비 수요를 키우는 구조</h1>
+<p class="lead">웨이퍼 위 회로는 막을 쌓고(증착·산화), 패턴대로 파고(식각), 불순물을 넣는(이온주입·확산) 순환의 반복으로 만든다. 이 장에서 남길 것은 <b>산화막 두께를 정하는 Deal-Grove 식, 원자층 증착(ALD)의 자기제한 사이클, 식각의 이방성과 종횡비</b>다. 13장에서 그린 패턴이 실제 소자가 되는 단계이며, 3D NAND와 GAA는 이 순환의 횟수와 난도를 모두 올린다.</p>
+<div class="kpis">
+ <div><div class="big">x² + Ax = B(t + τ)</div><small>Deal-Grove 산화 식<br>열산화막 두께 x와 시간 t</small></div>
+ <div><div class="big">69nm</div><small>1000°C 건식 산화 1시간<br>(교재 계수로 계산, 3-3절)</small></div>
+ <div><div class="big" style="color:var(--red)">h / d</div><small>종횡비(Aspect Ratio)<br>깊이 ÷ 폭, 식각·증착 난도 지표</small></div>
+</div>
+<div class="tag">앞 장: <a href="20261218_12장_공정흐름_claude.html">12장 공정 흐름 한눈에</a> · <a href="20261218_13장_리소그래피_claude.html">13장 리소그래피</a> &nbsp;|&nbsp; 뒷 장: <a href="20261218_15장_배선_CMP_수율_claude.html">15장 배선·CMP·계측과 수율</a>, <a href="20261218_20장_컴퓨터구조_claude.html">20장 컴퓨터 구조와 메모리 계층</a>, <a href="20261218_22장_DRAM_claude.html">22장 DRAM</a></div>
+
+<h2>14-1 공정 순환: 증착, 식각, 주입의 반복</h2>
+<p>칩 한 개는 수백 번의 공정 단계를 거친다. 기본 순환은 막을 쌓고, 13장의 노광으로 감광막(Photoresist) 패턴을 만들고, 그 패턴대로 아래 막을 파내고, 필요하면 불순물을 주입하고, 세정한 뒤 다음 층으로 넘어가는 것이다. 막을 만드는 방법은 실리콘 자체를 산화시키는 열산화(Thermal Oxidation), 기체 반응으로 쌓는 화학기상증착(Chemical Vapor Deposition, CVD), 금속을 때려 붙이는 물리기상증착(Physical Vapor Deposition, PVD)으로 나뉜다.</p>
+<p>순환을 이해하면 장비 수요를 읽기 쉬워진다. 층 수가 늘면 노광·증착·식각이 같이 늘고, 막 하나의 요구 품질이 오르면 장비 한 대당 처리 시간이 길어진다. 서울대 반도체미세공정(430.805)과 May·Sze 3, 5~8장의 순서가 이 순환을 따른다.</p>
+<div class="ft">그림 14-1 증착 → 노광 → 식각 → 주입의 순환: 층이 늘수록 장비 수요도 함께 증가</div><svg viewBox="0 0 520 150" class="fig"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#888"/></marker></defs><rect x="6" y="40" width="94" height="44" fill="#fff" stroke="#E2231A"/><text x="53.0" y="67.0" class="ax" text-anchor="middle" fill="#E2231A">증착(막 쌓기)</text><line x1="100" y1="62" x2="110" y2="62" stroke="#888" marker-end="url(#ah)"/><rect x="110" y="40" width="94" height="44" fill="#fff" stroke="#111"/><text x="157.0" y="67.0" class="ax" text-anchor="middle" fill="#111">노광(패턴 그리기)</text><line x1="204" y1="62" x2="214" y2="62" stroke="#888" marker-end="url(#ah)"/><rect x="214" y="40" width="94" height="44" fill="#fff" stroke="#E2231A"/><text x="261.0" y="67.0" class="ax" text-anchor="middle" fill="#E2231A">식각(패턴 파기)</text><line x1="308" y1="62" x2="318" y2="62" stroke="#888" marker-end="url(#ah)"/><rect x="318" y="40" width="94" height="44" fill="#fff" stroke="#111"/><text x="365.0" y="67.0" class="ax" text-anchor="middle" fill="#111">이온주입·확산</text><line x1="412" y1="62" x2="422" y2="62" stroke="#888" marker-end="url(#ah)"/><rect x="422" y="40" width="94" height="44" fill="#fff" stroke="#111"/><text x="469.0" y="67.0" class="ax" text-anchor="middle" fill="#111">세정·반복</text><text x="6" y="120" class="ax">층이 늘면 이 순환의 횟수가 늘고, 증착·식각 장비 수요가 같은 비율로 늘기 쉽다</text></svg><div class="src">자료: 자체 작성</div>
+
+<h2>14-2 열산화: 실리콘이 스스로 만드는 절연막</h2>
+<p>실리콘을 약 800~1,100°C의 산소 또는 수증기에 두면 표면이 이산화실리콘(SiO₂)으로 바뀐다. 산화제가 이미 생긴 산화막을 통과해 실리콘 계면에서 반응하므로, 막이 두꺼워질수록 산화제가 확산해 들어가는 길이 길어져 성장이 느려진다. 이 계면은 결함이 적어 게이트 절연막과 소자 분리막의 기본이 됐다. 건식(O₂)은 느리지만 치밀하고 얇은 게이트 산화막에 쓰고, 습식(H₂O)은 빠르기 때문에 두꺼운 분리 산화막에 쓴다.</p>
+<p>산화는 막이 만들어지는 만큼 실리콘을 소모한다. 두께 x의 SiO₂를 만들면 실리콘 약 0.44x가 사라진다. 소자 분리 구조의 설계에서 이 값을 고려한다.</p>
+
+<h2>14-3 Deal-Grove 식: 산화막 두께 계산</h2>
+<p>Deal과 Grove(1965)는 산화제가 기체에서 산화막 표면으로 들어오고, 막을 통해 확산하고, 계면에서 반응하는 세 단계를 직렬로 놓았다. 정상상태 흐름을 같게 두고 풀면 다음 식이 나온다.</p>
+<div class="eq">x² + A·x = B·(t + τ)</div>
+<div class="eqn">x: 산화막 두께, t: 산화 시간, τ: 초기 산화막(자연 산화막 등)에 해당하는 시간 보정, B: 포물선 계수(확산), B/A: 선형 계수(계면 반응)</div>
+<p>두께가 얇을 때(x ≪ A)는 A·x ≈ B(t+τ)이므로 x가 시간에 비례하는 선형 성장이고, 두꺼울 때(x ≫ A)는 x² ≈ B(t+τ)이므로 시간의 제곱근에 비례하는 포물선 성장이다. 이차방정식을 풀면 두께를 직접 구한다.</p>
+<div class="eq">x = (A/2)·[√(1 + 4B(t+τ)/A²) − 1]</div>
+<p>예시로 1000°C 계수를 쓴다. 건식은 A = 0.165µm, B = 0.0117µm²/h, τ = 0.37h이며, 습식은 A = 0.226µm, B = 0.287µm²/h, τ = 0이다. 계산 결과는 아래 표와 같다.</p>
+<table><thead><tr><th>조건</th><th>계산</th><th>결과</th></tr></thead><tbody>
+<tr><td>건식, t = 1h</td><td>x² + 0.165x = 0.0117 × 1.37 = 0.01603</td><td>69nm</td></tr>
+<tr><td>건식, t = 4h</td><td>x² + 0.165x = 0.0117 × 4.37 = 0.05113</td><td>158nm</td></tr>
+<tr><td>습식, t = 1h</td><td>x² + 0.226x = 0.287</td><td>435nm</td></tr>
+</tbody></table>
+<div class="src">자료: 자체 추정(Deal-Grove 식, 계수는 Plummer 등 교재 표 기준 예시값)</div>
+<p>같은 1시간이라도 습식이 건식의 6배 넘게 두껍고, 건식은 시간을 4배로 늘려도 두께가 2배를 넘지 못한다. 포물선 성장 영역에서 두께를 두 배로 만들려면 시간이 네 배 필요하다는 점이 설비 가동 시간 계획의 근거다.</p>
+<div class="ft">그림 14-2 산화막 두께: 습식이 건식보다 빠르고, 두꺼울수록 성장이 느려짐</div><svg viewBox="0 0 520 300" class="fig"><defs><clipPath id="lc1"><rect x="56" y="30" width="454" height="230"/></clipPath></defs><line x1="56" y1="260" x2="510" y2="260" stroke="#111"/><line x1="56" y1="260" x2="56" y2="28" stroke="#111"/><text x="56.0" y="276" class="ax" text-anchor="middle">0</text><text x="167.0" y="276" class="ax" text-anchor="middle">1</text><text x="278.0" y="276" class="ax" text-anchor="middle">2</text><text x="389.0" y="276" class="ax" text-anchor="middle">3</text><text x="500.0" y="276" class="ax" text-anchor="middle">4</text><text x="50" y="264.0" class="ax" text-anchor="end">0</text><text x="50" y="208.0" class="ax" text-anchor="end">0.25</text><text x="50" y="152.0" class="ax" text-anchor="end">0.5</text><text x="50" y="96.0" class="ax" text-anchor="end">0.75</text><text x="50" y="40.0" class="ax" text-anchor="end">1</text><text x="508" y="292" class="ax" text-anchor="end">산화 시간 (h)</text><text x="6" y="14" class="ax">산화막 두께 (µm)</text><polyline points="56.0,254.8 67.1,253.6 78.2,252.5 89.3,251.4 100.4,250.3 111.5,249.3 122.6,248.3 133.7,247.3 144.8,246.4 155.9,245.5 167.0,244.6 178.1,243.8 189.2,242.9 200.3,242.1 211.4,241.3 222.5,240.5 233.6,239.8 244.7,239.0 255.8,238.3 266.9,237.6 278.0,236.9 289.1,236.2 300.2,235.5 311.3,234.8 322.4,234.1 333.5,233.5 344.6,232.8 355.7,232.2 366.8,231.5 377.9,230.9 389.0,230.3 400.1,229.7 411.2,229.1 422.3,228.5 433.4,227.9 444.5,227.4 455.6,226.8 466.7,226.2 477.8,225.7 488.9,225.1 500.0,224.6" fill="none" stroke="#111" stroke-width="1.7" clip-path="url(#lc1)"/><text x="498.0" y="218.6" class="ax" text-anchor="end" fill="#111">건식 O₂</text><polyline points="56.0,260.0 67.1,239.7 78.2,226.0 89.3,214.9 100.4,205.3 111.5,196.8 122.6,189.0 133.7,181.8 144.8,175.0 155.9,168.7 167.0,162.7 178.1,156.9 189.2,151.4 200.3,146.2 211.4,141.1 222.5,136.2 233.6,131.4 244.7,126.8 255.8,122.3 266.9,118.0 278.0,113.7 289.1,109.6 300.2,105.5 311.3,101.6 322.4,97.7 333.5,93.9 344.6,90.2 355.7,86.5 366.8,82.9 377.9,79.4 389.0,75.9 400.1,72.5 411.2,69.2 422.3,65.9 433.4,62.6 444.5,59.4 455.6,56.2 466.7,53.1 477.8,50.0 488.9,47.0 500.0,44.0" fill="none" stroke="#E2231A" stroke-width="1.7" clip-path="url(#lc1)"/><text x="498.0" y="42.0" class="ax" text-anchor="end" fill="#E2231A">습식 H₂O</text></svg><div class="src">자료: 자체 추정(Deal-Grove 식, 1000°C 예시 계수)</div>
+
+<h2>14-4 증착: CVD와 ALD의 자기제한 사이클</h2>
+<p>CVD는 반응 기체를 챔버에 넣어 웨이퍼 표면에서 반응시켜 막을 쌓는다. 저압(LPCVD)은 고온 배치로 균일한 막을, 플라즈마(PECVD)는 낮은 온도에서 빠른 증착을 제공한다. 온도를 낮출 수 있어 금속 배선이 이미 올라간 뒤에도 절연막을 쌓을 수 있다.</p>
+<p>원자층 증착(Atomic Layer Deposition, ALD)은 전구체(Precursor) 주입, 퍼지(Purge), 반응체 주입, 퍼지를 한 사이클로 반복한다. 전구체가 표면의 빈 자리에만 붙고 다 차면 더 붙지 않는 자기제한(Self-limiting) 반응이므로 사이클당 막 두께가 일정하다. 그 결과 두께를 사이클 수로 정하고, 깊은 홀과 3차원 구조에도 고르게 덮인다. 대신 한 사이클이 짧은 시간에 한 원자층 안팎만 쌓기 때문에 처리량이 낮다. 처리량을 올리는 방식이 한 번에 여러 장을 넣는 배치 ALD, 웨이퍼 위를 영역으로 나눠 가스를 공간적으로 분리하는 공간분할 ALD다.</p>
+<div class="ft">그림 14-3 ALD 한 사이클: 흡착, 퍼지, 반응, 퍼지의 반복이 두께를 정함</div><svg viewBox="0 0 540 190" class="fig"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#888"/></marker></defs><rect x="10" y="20" width="112" height="38" fill="#fff" stroke="#E2231A"/><text x="66.0" y="44.0" class="ax" text-anchor="middle" fill="#E2231A">1 전구체 주입</text><text x="66" y="78" class="ax" text-anchor="middle">표면에 한 층만 흡착</text><line x1="122" y1="39" x2="136" y2="39" stroke="#888" marker-end="url(#ah)"/><rect x="138" y="20" width="112" height="38" fill="#fff" stroke="#111"/><text x="194.0" y="44.0" class="ax" text-anchor="middle" fill="#111">2 퍼지</text><text x="194" y="78" class="ax" text-anchor="middle">남은 가스 제거</text><line x1="250" y1="39" x2="264" y2="39" stroke="#888" marker-end="url(#ah)"/><rect x="266" y="20" width="112" height="38" fill="#fff" stroke="#E2231A"/><text x="322.0" y="44.0" class="ax" text-anchor="middle" fill="#E2231A">3 반응체 주입</text><text x="322" y="78" class="ax" text-anchor="middle">표면 반응으로 막 형성</text><line x1="378" y1="39" x2="392" y2="39" stroke="#888" marker-end="url(#ah)"/><rect x="394" y="20" width="112" height="38" fill="#fff" stroke="#111"/><text x="450.0" y="44.0" class="ax" text-anchor="middle" fill="#111">4 퍼지</text><text x="450" y="78" class="ax" text-anchor="middle">부산물 제거</text><rect x="150" y="156" width="40" height="14" fill="#eee" stroke="#888"/><rect x="210" y="142" width="40" height="28" fill="#eee" stroke="#888"/><rect x="270" y="128" width="40" height="42" fill="#eee" stroke="#888"/><rect x="330" y="114" width="40" height="56" fill="#eee" stroke="#888"/><text x="10" y="150" class="ax">1~4를 1 사이클 반복</text><text x="10" y="166" class="ax">사이클 수 = 두께</text><text x="395" y="150" class="ax" fill="#E2231A">사이클마다 약 0.1nm 안팎</text><text x="395" y="166" class="ax">(재료·조건별, 예시)</text></svg><div class="src">자료: 자체 작성, 교재 May·Sze(2003) 6장 참고</div>
+<p>PVD는 타깃에 이온을 충돌시켜 금속 원자를 떼어 붙이는 방식으로, 알루미늄과 배리어 금속, 구리 시드층에 쓴다. 가는 홀의 바닥까지 덮는 능력은 CVD·ALD보다 낮아 홀이 좁아질수록 ALD나 CVD 금속 막으로 대체되는 영역이 늘었다.</p>
+
+<h2>14-5 식각: 플라즈마가 만드는 수직 벽</h2>
+<p>식각(Etch)은 마스크로 가린 곳을 제외하고 막을 제거한다. 약액에 담그는 습식 식각(Wet Etch)은 선택비가 높고 값이 싸지만 모든 방향으로 같은 속도로 파는 등방성(Isotropic)이라, 마스크 아래로 파고드는 언더컷이 생겨 좁은 선폭에는 쓰기 어렵다. 이를 피해 기체를 플라즈마로 바꿔 쓰는 건식 식각(Dry Etch)이 주류가 됐다.</p>
+<div class="ft">그림 14-4 습식은 옆으로 파이고 플라즈마 건식은 수직으로 팸</div><div class="two"><div><div class="ax2">습식 식각(등방성)</div><svg viewBox="0 0 180 190" class="fig"><rect x="10" y="60" width="160" height="110" fill="#e6e6e6" stroke="#888"/><rect x="10" y="50" width="50" height="10" fill="#E2231A"/><rect x="120" y="50" width="50" height="10" fill="#E2231A"/><path d="M60,70 Q30,110 60,130 L120,130 Q150,110 120,70 Z" fill="#fff" stroke="#111"/><text x="90" y="186" class="ax" text-anchor="middle">옆으로도 파임(언더컷)</text></svg></div><div><div class="ax2">플라즈마 건식 식각(이방성)</div><svg viewBox="0 0 180 190" class="fig"><rect x="10" y="60" width="160" height="110" fill="#e6e6e6" stroke="#888"/><rect x="10" y="50" width="50" height="10" fill="#E2231A"/><rect x="120" y="50" width="50" height="10" fill="#E2231A"/><path d="M60,70 L60,150 L120,150 L120,70 Z" fill="#fff" stroke="#111"/><text x="90" y="186" class="ax" text-anchor="middle">수직 벽: 마스크 폭 그대로</text></svg></div></div><div class="src">자료: 자체 작성</div>
+<p>건식 식각의 핵심 지표는 세 가지다. 이방성(Anisotropy)은 수직 방향 식각률 대비 수평 방향 식각률이 얼마나 작은가이며, 전계로 가속된 이온이 수직으로 때리고 측벽에는 보호막이 쌓이는 원리로 얻는다. 선택비(Selectivity)는 식각할 막과 남겨야 할 막(마스크, 하부막)의 식각률 비다. 종횡비는 깊이를 폭으로 나눈 값으로, 클수록 이온이 바닥까지 닿기 어렵고 홀이 휘거나 바닥이 좁아진다. 정전용량 결합(CCP)과 유도 결합(ICP)은 플라즈마를 만드는 두 방식이며, 산화막처럼 단단한 막은 CCP, 고밀도 플라즈마가 필요한 영역은 ICP가 쓰인다.</p>
+<p>예를 들어 폭 100nm, 깊이 6µm의 홀이면 종횡비는 60이다. 폭이 같은 채 깊이가 두 배가 되면 종횡비도 두 배가 되므로, 층을 쌓는 3D NAND에서 이 숫자가 곧 식각 난도의 척도다.</p>
+<div class="ft">그림 14-5 종횡비 h/d: 깊고 좁을수록 식각·증착이 어려움</div><svg viewBox="0 0 520 250" class="fig"><rect x="40" y="40" width="200" height="190" fill="#e6e6e6" stroke="#888"/><rect x="130" y="40" width="20" height="190" fill="#fff" stroke="#111"/><line x1="130" y1="30" x2="150" y2="30" stroke="#E2231A"/><text x="140" y="24" class="ax" text-anchor="middle" fill="#E2231A">폭 d</text><line x1="256" y1="40" x2="256" y2="230" stroke="#E2231A"/><text x="264" y="140" class="ax" fill="#E2231A">깊이 h</text><text x="140" y="246" class="ax" text-anchor="middle">종횡비 = h / d</text><rect x="300" y="40" width="200" height="190" fill="#e6e6e6" stroke="#888"/><path d="M390,40 L390,60 L396,225 L404,225 L410,60 L410,40 Z" fill="#fff" stroke="#111"/><text x="400" y="246" class="ax" text-anchor="middle">깊을수록 바닥이 좁아지는 경향</text></svg><div class="src">자료: 자체 작성</div>
+
+<h2>14-6 이온주입과 확산: 불순물을 원하는 깊이에</h2>
+<p>이온주입(Ion Implantation)은 도펀트 이온을 수십~수백 keV로 가속해 실리콘에 박는다. 분포는 평균 투사 범위 R<sub>p</sub>를 중심으로 하는 가우시안으로 근사할 수 있다.</p>
+<div class="eq">N(x) = Φ / (√(2π)·ΔR<sub>p</sub>) · exp[−(x − R<sub>p</sub>)² / (2ΔR<sub>p</sub>²)]</div>
+<div class="eqn">Φ: 도즈(단위 면적당 이온 수), R<sub>p</sub>: 투사 범위(에너지로 조절), ΔR<sub>p</sub>: 표준편차. 최대 농도 N<sub>peak</sub> = 0.4Φ/ΔR<sub>p</sub></div>
+<p>에너지가 깊이를, 도즈가 농도를 정하는 구조다. 이온이 결정을 부수므로 800~1,000°C 어닐링으로 격자를 복구하고 도펀트를 전기적으로 활성화해야 한다. 이때 확산(Diffusion)이 일어나 분포가 넓어진다. 확산 후 표준편차는 √(ΔR<sub>p</sub>² + 2Dt)가 된다. 예시값 ΔR<sub>p</sub> = 0.05µm, 2Dt = 0.0016µm²이면 0.064µm이고, 최대 농도는 0.78배로 낮아진다.</p>
+<p>얕은 접합(Shallow Junction)이 필요한 미세 소자에서는 확산을 최소화하려 짧은 고온 어닐링이나 레이저 어닐링을 쓴다. 이온주입은 도핑 농도와 깊이를 독립 조절하는 장점이 있어 열확산 도핑을 대체했다.</p>
+<div class="ft">그림 14-6 이온주입 분포: 어닐링 후 퍼지고 최대 농도가 낮아짐</div><svg viewBox="0 0 520 300" class="fig"><defs><clipPath id="lc2"><rect x="56" y="30" width="454" height="230"/></clipPath></defs><line x1="56" y1="260" x2="510" y2="260" stroke="#111"/><line x1="56" y1="260" x2="56" y2="28" stroke="#111"/><text x="56.0" y="276" class="ax" text-anchor="middle">0</text><text x="167.0" y="276" class="ax" text-anchor="middle">0.1</text><text x="278.0" y="276" class="ax" text-anchor="middle">0.2</text><text x="389.0" y="276" class="ax" text-anchor="middle">0.3</text><text x="500.0" y="276" class="ax" text-anchor="middle">0.4</text><text x="50" y="264.0" class="ax" text-anchor="end">0</text><text x="50" y="189.3" class="ax" text-anchor="end">3</text><text x="50" y="114.7" class="ax" text-anchor="end">6</text><text x="50" y="40.0" class="ax" text-anchor="end">9</text><text x="508" y="292" class="ax" text-anchor="end">깊이 (µm)</text><text x="6" y="14" class="ax">농도 (상대값, 도즈 1)</text><polyline points="56.0,258.8 61.5,258.4 67.1,257.8 72.7,257.0 78.2,256.1 83.8,254.8 89.3,253.2 94.8,251.3 100.4,248.9 105.9,245.9 111.5,242.3 117.0,238.1 122.6,233.1 128.2,227.3 133.7,220.7 139.2,213.2 144.8,204.8 150.3,195.5 155.9,185.5 161.4,174.7 167.0,163.3 172.5,151.6 178.1,139.6 183.6,127.5 189.2,115.8 194.8,104.6 200.3,94.1 205.9,84.7 211.4,76.7 216.9,70.2 222.5,65.3 228.0,62.4 233.6,61.4 239.1,62.4 244.7,65.3 250.2,70.2 255.8,76.7 261.4,84.7 266.9,94.1 272.4,104.6 278.0,115.8 283.5,127.5 289.1,139.6 294.6,151.6 300.2,163.3 305.8,174.7 311.3,185.5 316.9,195.5 322.4,204.8 327.9,213.2 333.5,220.7 339.0,227.3 344.6,233.1 350.1,238.1 355.7,242.3 361.2,245.9 366.8,248.9 372.4,251.3 377.9,253.2 383.4,254.8 389.0,256.1 394.5,257.0 400.1,257.8 405.6,258.4 411.2,258.8 416.8,259.1 422.3,259.4 427.9,259.6 433.4,259.7 439.0,259.8 444.5,259.9 450.0,259.9 455.6,259.9 461.1,260.0 466.7,260.0 472.2,260.0 477.8,260.0 483.4,260.0 488.9,260.0 494.5,260.0 500.0,260.0" fill="none" stroke="#E2231A" stroke-width="1.7" clip-path="url(#lc2)"/><text x="498.0" y="254.0" class="ax" text-anchor="end" fill="#E2231A">주입 직후</text><polyline points="56.0,253.2 61.5,251.7 67.1,250.0 72.7,248.1 78.2,245.8 83.8,243.2 89.3,240.3 94.8,236.9 100.4,233.2 105.9,229.1 111.5,224.5 117.0,219.6 122.6,214.2 128.2,208.4 133.7,202.3 139.2,195.8 144.8,189.0 150.3,181.9 155.9,174.7 161.4,167.4 167.0,160.0 172.5,152.8 178.1,145.7 183.6,138.9 189.2,132.4 194.8,126.4 200.3,121.1 205.9,116.3 211.4,112.3 216.9,109.1 222.5,106.8 228.0,105.4 233.6,104.9 239.1,105.4 244.7,106.8 250.2,109.1 255.8,112.3 261.4,116.3 266.9,121.1 272.4,126.4 278.0,132.4 283.5,138.9 289.1,145.7 294.6,152.8 300.2,160.0 305.8,167.4 311.3,174.7 316.9,181.9 322.4,189.0 327.9,195.8 333.5,202.3 339.0,208.4 344.6,214.2 350.1,219.6 355.7,224.5 361.2,229.1 366.8,233.2 372.4,236.9 377.9,240.3 383.4,243.2 389.0,245.8 394.5,248.1 400.1,250.0 405.6,251.7 411.2,253.2 416.8,254.4 422.3,255.4 427.9,256.3 433.4,257.0 439.0,257.6 444.5,258.1 450.0,258.5 455.6,258.8 461.1,259.1 466.7,259.3 472.2,259.4 477.8,259.6 483.4,259.7 488.9,259.8 494.5,259.8 500.0,259.9" fill="none" stroke="#111" stroke-width="1.7" clip-path="url(#lc2)"/><text x="498.0" y="225.9" class="ax" text-anchor="end" fill="#111">어닐링 후</text></svg><div class="src">자료: 자체 추정(가우시안 식, R<sub>p</sub>=0.16µm·ΔR<sub>p</sub>=0.05µm·2Dt=0.0016µm² 예시값)</div>
+
+<h2>14-7 숫자로 확인: 두께와 도핑</h2>
+<table><thead><tr><th>질문</th><th>계산</th><th>결과</th></tr></thead><tbody>
+<tr><td>습식 1h 산화막 두께</td><td>x = 0.113 × (√(1 + 4×0.287/0.226²) − 1)</td><td>435nm</td></tr>
+<tr><td>그 산화로 소모된 실리콘</td><td>0.44 × 435nm</td><td>191nm</td></tr>
+<tr><td>도즈 10<sup>14</sup>/cm², ΔR<sub>p</sub> = 0.05µm 최대 농도</td><td>0.4 × 10<sup>14</sup> / (0.05×10<sup>-4</sup>cm)</td><td>8×10<sup>18</sup>/cm³</td></tr>
+<tr><td>홀 폭 80nm, 깊이 4.8µm 종횡비</td><td>4,800 ÷ 80</td><td>60</td></tr>
+</tbody></table>
+<div class="src">자료: 자체 추정(예시값)</div>
+
+<h2>14-8 산업 연결: 층이 쌓이고 구조가 입체가 될수록 늘어나는 단계</h2>
+<p>3D NAND는 셀을 위로 쌓는 구조라서 층 수가 늘수록 채널 홀을 한 번에 깊게 파는 고종횡비 식각, 층마다 절연막과 전하 저장막·도체막을 쌓는 증착이 늘어난다. 셀 크기를 줄여 용량을 올리던 평면 낸드와 달리, 3D에서는 용량이 곧 쌓은 층 수이므로 비트 성장이 식각·증착 단계 증가로 이어진다. GAA 트랜지스터(9장)도 실리콘과 실리콘게르마늄을 번갈아 쌓은 뒤 한쪽만 선택적으로 제거해 나노시트를 만드는 구조라서, 에피택시·선택적 식각·ALD 게이트 절연막이 새 단계로 들어간다.</p>
+<p>세계 장비 시장은 Applied Materials(AMAT), Lam Research, Tokyo Electron(TEL) 등이 증착과 식각의 큰 축을 이룬다. Lam은 식각과 증착 장비를 주력으로 공시하는 회사다(Lam Research 사업 소개). 국내 업체는 공정별로 나뉜다(국내 반도체 장비 분류). 증착에는 유진테크(배치 LPCVD, 부수 ALD), 테스(PECVD), 원익IPS(매엽식 CVD·ALD), 주성엔지니어링(공간분할 ALD)이 있다. 식각·스트립은 브이엠(플라즈마 건식 식각)과 피에스케이(건식 스트립·애싱)가 놓인다. 식각 장비 안에서 소모되는 SiC·실리콘 링과 전극은 티씨케이, 월덱스, 하나머티리얼즈가 맡는다. 증착용 프리커서는 디엔에프, 엘케이켐, 덕산테코피아, 레이크머티리얼즈가 분류돼 있다. 어닐링은 HPSP와 예스티(고압 어닐링)가 맡는다. 같은 층 수 증가라도 어떤 칸이 수혜를 받는지는 층별 공정 단계 수에 따라 갈리므로, 기업 분석에서는 장비 대 소모품 대 소재의 세 층을 나눠 본다.</p>
+
+<h2>14-9 재무 연결: 공정 단계 수와 투자 강도</h2>
+<p>공정 단계가 늘면 같은 웨이퍼 한 장을 처리하는 데 장비가 점유하는 시간이 길어진다. 월 웨이퍼 생산능력(Capa)을 유지하려면 장비 대수가 늘고, 이는 설비투자 증가와 감가상각 증가로 이어진다. 식각·증착은 장비 가동 중 소모품과 가스·전구체도 계속 쓰므로 장비를 설치한 뒤에도 매출이 이어지는 구조가 있다. 설비투자와 감가상각의 계산은 27장에서, 웨이퍼 원가의 상승은 26장에서 다룬다. 원가에서 증착·식각이 차지하는 비중은 공정에 따라 다르므로 단정하지 않는다.</p>
+
+<h2>14-10 확인 문제</h2>
+<details><summary>Q1. 건식 산화 4시간째 두께는 1시간째의 몇 배인가?</summary><div>표의 158nm ÷ 69nm ≈ 2.31배. 포물선 영역에 가까워 시간이 4배여도 두께는 2배 안팎이다.</div></details>
+<details><summary>Q2. 두께 100nm 산화막이 소모하는 실리콘은?</summary><div>약 0.44 × 100 = 44nm. 산화막은 일부가 실리콘 안쪽으로, 일부는 표면 위로 자란다.</div></details>
+<details><summary>Q3. ALD가 CVD보다 깊은 홀을 고르게 덮는 이유는?</summary><div>한 사이클에 표면 자리가 다 차면 반응이 멈추는 자기제한 반응이라, 가스가 닿는 모든 면에서 같은 두께가 쌓이기 때문이다. 대신 사이클이 짧게 한 층씩 쌓아 처리량이 낮다.</div></details>
+<details><summary>Q4. 선택비가 낮으면 어떤 문제가 생기는가?</summary><div>마스크나 하부막까지 같이 깎여 패턴이 변형된다. 깊게 파는 고종횡비 식각일수록 마스크가 오래 노출되므로 선택비 요구가 커진다.</div></details>
+<details><summary>Q5. 도즈를 2배로 하고 ΔR<sub>p</sub>는 그대로면 최대 농도는?</summary><div>N<sub>peak</sub> = 0.4Φ/ΔR<sub>p</sub>이므로 2배. 에너지를 바꾸면 R<sub>p</sub>(깊이)와 ΔR<sub>p</sub>가 바뀐다.</div></details>
+
+<h2>근거</h2>
+<ol class="foot">
+<li>G. May, S. Sze, Fundamentals of Semiconductor Fabrication, Wiley(2003), 3·5~8장</li>
+<li>J. Plummer, M. Deal, P. Griffin, Silicon VLSI Technology, Prentice Hall(2000), 6~8장 — Deal-Grove 계수 표</li>
+<li>B. Deal, A. Grove, General Relationship for the Thermal Oxidation of Silicon, J. Appl. Phys. 36(1965)</li>
+<li>서울대 430.805 반도체미세공정</li>
+<li>국내 장비·소재 분류: output/semi_equip_taxonomy/taxonomy_v1.md, merged.json(2026-11-24, 분류표의 칸 배정이며 매출 비중은 아님)</li>
+<li>Lam Research 사업 소개: https://www.lamresearch.com/company/</li>
+<li>조회일 2026-12-18. 계산값은 예시이며 특정 공정의 측정값이 아니다. 빌더: tools/semi_book/c14.py</li>
+</ol>
+<div style="margin-top:60px"><div class="nav"><a href="20261218_13장_리소그래피_claude.html">← 13장 리소그래피</a><a href="20261218_15장_배선_CMP_수율_claude.html">15장 배선·CMP·계측과 수율 →</a></div></div></main></body></html>
