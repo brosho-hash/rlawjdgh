@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>테크·시황 대시보드</title>
+<meta name="description" content="시황, 반도체·AI, 바이오 세 화면의 일일 추적 대시보드">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/dash.css?v=ddc0e25f">
+</head>
+<body>
+<div class="td">
+  <header class="td-top">
+    <h1 class="td-title">테크·시황 대시보드</h1>
+    <nav class="td-tabs" role="tablist" aria-label="화면 고르기">
+      <button class="td-tab" type="button" role="tab" id="tab-market" data-view="market" aria-controls="view-market" aria-selected="true">시황</button>
+      <button class="td-tab" type="button" role="tab" id="tab-semis" data-view="semis" aria-controls="view-semis" aria-selected="false">반도체·AI</button>
+      <button class="td-tab" type="button" role="tab" id="tab-bio" data-view="bio" aria-controls="view-bio" aria-selected="false">바이오</button>
+    </nav>
+    <div class="td-stamp" id="stamp"></div>
+  </header>
+  <main>
+    <section class="td-view on" id="view-market" role="tabpanel" aria-labelledby="tab-market"></section>
+    <section class="td-view" id="view-semis" role="tabpanel" aria-labelledby="tab-semis"></section>
+    <section class="td-view" id="view-bio" role="tabpanel" aria-labelledby="tab-bio"></section>
+  </main>
+  <footer class="td-foot" id="foot"></footer>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="js/lib.js?v=bbc89ca1"></script>
+<script src="js/market.js?v=fbad5d38"></script>
+<script src="js/semis.js?v=53f364fb"></script>
+<script src="js/bio.js?v=d99fe300"></script>
+<script src="js/app.js?v=f90e872b"></script>
+</body>
+</html>
