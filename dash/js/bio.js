@@ -1,8 +1,9 @@
-/* 바이오 화면: 모달리티 × 질환 → 모달리티 추이 → 허가 → 생산시설 → 연구 → 주목 기술·균주 → 주가 */
+/* 바이오 화면: 모달리티 × 질환(행렬·증감·연도 추이) → 허가(심사 일정 → 승인) → 생산시설 → 연구 → 주가 → 주목 기술·균주(그림) */
 (function () {
   'use strict';
   const el = D.el, C = D.C;
   window.TD = window.TD || {};
+  const NO = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧'];
   const gro = (n, p) => (D.ok(n) && D.ok(p) && p > 0 ? (n / p - 1) * 100 : null);
 
   TD.bio = function (root, d) {
@@ -41,9 +42,12 @@
 
     const g = el('div', 'td-grid');
     root.appendChild(g);
+    /* 구획 번호는 놓인 순서대로 */
+    let stepN = 0;
+    const step = (title, desc) => D.step(g, NO[stepN++], title, desc);
 
-    /* ① 모달리티 × 질환 */
-    D.step(g, '①', '모달리티 × 질환', mx && mx.window ? '개시한 중재 임상 수, ' + mx.window : '개시한 중재 임상 수');
+    /* ---------- 모달리티 × 질환 ---------- */
+    step('모달리티 × 질환', mx && mx.window ? '개시한 중재 임상 수, ' + mx.window : '개시한 중재 임상 수');
     const pM = D.panel(g, { span: 'c8', title: '모달리티별·질환별 임상 개시', sub: '최근 12개월', src: mx ? mx.src : '' });
     const mbody = el('div');
     pM.appendChild(mbody);
@@ -88,43 +92,17 @@
       ], mx.rows.map((r) => ({ label: r.label, n: r.n, g: gro(r.n, r.prev) })), { sortK: 'n' });
     } else D.empty(pG);
 
-    /* ② 추이 */
     const tr = d.trend;
     if (tr && tr.years && tr.series && mx) {
-      D.step(g, '②', '모달리티별 추이', '연도별 개시 임상 수' + (tr.partial_last ? ', 마지막 해는 연중 집계' : ''));
-      const pT = D.panel(g, { span: 'c12', title: '모달리티별 연도 추이', sub: '건', src: tr.src || mx.src });
+      const pT = D.panel(g, { span: 'c12', title: '모달리티별 연도 추이', sub: '연도별 개시 임상 수, 건' + (tr.partial_last ? ' · 마지막 해는 연중 집계' : ''), src: tr.src || mx.src });
       const rows = mx.rows.filter((r) => tr.series[r.key]);
       const ms = D.mini(pT, rows.map((r) => { const gr = gro(r.n, r.prev); return { name: r.label, value: D.pct(gr, 0), cls: D.cls(gr) }; }), 210);
       const est = tr.years.map((_, i) => !!tr.partial_last && i === tr.years.length - 1);
       rows.forEach((r, i) => D.cols(ms[i], { x: tr.years.map(String), y: tr.series[r.key], h: 112, name: r.label, unit: '건', est, estLabel: '연중 집계', hiLast: false, color: C.bar, labelLast: true, yFmt: (v) => D.num(v, 0), ml: 34 }));
     }
 
-    /* ③ 허가 */
-    D.step(g, '③', '허가', 'FDA 승인 건수와 최근 승인, 심사 일정');
-    const unc = ap && ap.by_year && ap.by_year.unclassified ? ap.by_year.unclassified[ap.by_year.unclassified.length - 1] : null;
-    const apNote = ap && ap.by_year ? '신약 = 신물질 NDA(Type 1·1/4) + 신규 BLA(바이오시밀러·제형 변경 제외, 동일 성분 1회) / 마지막 해 = 연초 이후 누계' + (D.ok(unc) && unc > 0 ? ' / Purple Book 미등재 BLA ' + unc + '건 = 미분류, 신약 집계 제외' : '') : null;
-    const pY = D.panel(g, { span: 'c5', title: 'FDA 연도별 승인', sub: '건' + (ap && ap.asof ? ', ' + ap.asof + ' 기준' : ''), src: ap ? ap.src : '', note: apNote });
-    if (ap && ap.by_year && (ap.by_year.x || []).length) {
-      const b = ap.by_year, xs = b.x.map(String);
-      const est = xs.map((_, i) => i === xs.length - 1);
-      const defs = [['novel', '신약(신물질 + 바이오)'], ['nda', '신약 허가 신청(NDA) 승인'], ['bla', '바이오의약품 허가(BLA)']];
-      const ms = D.mini(pY, defs.map(([k, n]) => ({ name: n, value: D.num(b[k][b[k].length - 1]) })), 200);
-      defs.forEach(([k, n], i) => D.cols(ms[i], { x: xs, y: b[k], h: 118, name: n, unit: '건', est, estLabel: '연중 누계', hiLast: k === 'novel', yFmt: (v) => D.num(v, 0), ml: 30 }));
-      if (ap.biosim && (ap.biosim.x || []).length > 1) {
-        const m2 = D.mini(pY, [{ name: '바이오시밀러 승인', value: D.num(ap.biosim.y[ap.biosim.y.length - 1]) }], 200);
-        D.cols(m2[0], { x: ap.biosim.x.map(String), y: ap.biosim.y, h: 100, name: '바이오시밀러', unit: '건', hiLast: false, yFmt: (v) => D.num(v, 0), ml: 30 });
-      }
-    } else D.empty(pY);
-    const pN = D.panel(g, { span: 'c7', title: '최근 FDA 승인', sub: '신물질 신약과 바이오의약품, 최근 순', src: ap ? ap.src : '' });
-    if (ap && (ap.recent || []).length) {
-      D.table(pN, [
-        { k: 'date', label: '승인일', t: 'text', align: 'l' },
-        { k: 'brand', label: '제품', t: 'name' },
-        { k: 'generic', label: '성분', t: 'text', wrap: true },
-        { k: 'sponsor', label: '회사', t: 'text' },
-        { k: 'cls', label: '구분', t: 'chip', hot: (x) => /바이오/.test(x) },
-      ], ap.recent.slice(0, 24), { sortable: false, showTk: false });
-    } else D.empty(pN);
+    /* ---------- 허가: 다가오는 심사 일정 먼저, 그다음 승인 실적 ---------- */
+    step('허가', '심사 일정과 최근 결정, FDA 승인 건수');
     const ev = (d.events || []).slice().sort((x, y) => (x.date < y.date ? -1 : 1));
     if (ev.length) {
       const today = (d.generated || d.asof || '').slice(0, 10);
@@ -147,9 +125,33 @@
       [['', '결정·결과'], ['hot', '보완요구'], ['plan', '예정']].forEach(([c, t]) => { const x = el('span', null); x.appendChild(el('i', c || null)); x.appendChild(document.createTextNode(t)); lg.appendChild(x); });
       pE.appendChild(lg);
     }
+    const unc = ap && ap.by_year && ap.by_year.unclassified ? ap.by_year.unclassified[ap.by_year.unclassified.length - 1] : null;
+    const apNote = ap && ap.by_year ? '신약 = 신물질 NDA(Type 1·1/4) + 신규 BLA(바이오시밀러·제형 변경 제외, 동일 성분 1회) / 마지막 해 = 연초 이후 누계' + (D.ok(unc) && unc > 0 ? ' / Purple Book 미등재 BLA ' + unc + '건 = 미분류, 신약 집계 제외' : '') : null;
+    const pY = D.panel(g, { span: 'c5', title: 'FDA 연도별 승인', sub: '건' + (ap && ap.asof ? ', ' + ap.asof + ' 기준' : ''), src: ap ? ap.src : '', note: apNote });
+    if (ap && ap.by_year && (ap.by_year.x || []).length) {
+      const b = ap.by_year, xs = b.x.map(String);
+      const est = xs.map((_, i) => i === xs.length - 1);
+      const defs = [['novel', '신약(신물질 + 바이오)'], ['nda', '신약 허가 신청(NDA) 승인'], ['bla', '바이오의약품 허가(BLA)']];
+      const ms = D.mini(pY, defs.map(([k, n]) => ({ name: n, value: D.num(b[k][b[k].length - 1]) })), 200);
+      defs.forEach(([k, n], i) => D.cols(ms[i], { x: xs, y: b[k], h: 118, name: n, unit: '건', est, estLabel: '연중 누계', hiLast: k === 'novel', yFmt: (v) => D.num(v, 0), ml: 30 }));
+      if (ap.biosim && (ap.biosim.x || []).length > 1) {
+        const m2 = D.mini(pY, [{ name: '바이오시밀러 승인', value: D.num(ap.biosim.y[ap.biosim.y.length - 1]) }], 200);
+        D.cols(m2[0], { x: ap.biosim.x.map(String), y: ap.biosim.y, h: 100, name: '바이오시밀러', unit: '건', hiLast: false, yFmt: (v) => D.num(v, 0), ml: 30 });
+      }
+    } else D.empty(pY);
+    const pN = D.panel(g, { span: 'c7', title: '최근 FDA 승인', sub: '신물질 신약과 바이오의약품, 최근 순', src: ap ? ap.src : '' });
+    if (ap && (ap.recent || []).length) {
+      D.table(pN, [
+        { k: 'date', label: '승인일', t: 'text', align: 'l' },
+        { k: 'brand', label: '제품', t: 'name' },
+        { k: 'generic', label: '성분', t: 'text', wrap: true },
+        { k: 'sponsor', label: '회사', t: 'text' },
+        { k: 'cls', label: '구분', t: 'chip', hot: (x) => /바이오/.test(x) },
+      ], ap.recent.slice(0, 24), { sortable: false, showTk: false, fold: 10 });
+    } else D.empty(pN);
 
-    /* ④ 생산시설 */
-    D.step(g, '④', '생산시설', '등록 제조시설, 공장 건설, CDMO 설비와 투자 발표');
+    /* ---------- 생산시설 ---------- */
+    step('생산시설', '등록 제조시설, 공장 건설, CDMO 설비와 투자 발표');
     const pF = D.panel(g, { span: 'c4', title: 'FDA 등록 의약품 제조시설', sub: fac && fac.decrs ? '국가별, ' + (fac.decrs.asof || '') : '', src: fac ? fac.src : '' });
     if (fac && fac.decrs && (fac.decrs.by_country || []).length) {
       D.table(pF, [
@@ -196,9 +198,9 @@
       });
     }
 
-    /* ⑤ 연구 */
+    /* ---------- 연구 ---------- */
     if (rs && ((rs.sites && rs.sites.years) || (rs.nih && rs.nih.years))) {
-      D.step(g, '⑤', '연구', '임상 수행 국가, 미국 국립보건원(NIH) 과제');
+      step('연구', '임상 수행 국가, 미국 국립보건원(NIH) 과제');
       if (rs.sites && rs.sites.years) {
         const names = Object.keys(rs.sites.series || {});
         const pS = D.panel(g, { span: rs.nih && rs.nih.years ? 'c7' : 'c12', title: '임상 수행 국가별 개시 수', sub: '해당 국가에 시험기관이 있는 중재 임상, 건', src: rs.src || (mx ? mx.src : '') });
@@ -218,34 +220,9 @@
       }
     }
 
-    /* ⑥ 주목 기술·균주 */
-    const tech = d.tech || [];
-    if (tech.length) {
-      D.step(g, '⑥', '주목 기술·균주', '전후 변화와 핵심 원리, 최근 계기(촉매)');
-      const cats = D.uniq(tech.map((t) => t.cat));
-      let cat = 'all';
-      const pX = D.panel(g, { span: 'c12', title: '기술별 전후 변화와 핵심 원리', sub: tech.length + '건', src: D.uniq(tech.map((t) => t.src)).slice(0, 6).join('·') });
-      const xbody = el('div', 'td-figs');
-      pX.appendChild(xbody);
-      const drawX = () => {
-        D.clear(xbody);
-        tech.filter((t) => cat === 'all' || t.cat === cat).forEach((t) => {
-          const gr = gro(t.n12, t.prev12);
-          D.figcard(xbody, {
-            id: t.id, title: t.name, tag: t.cat, what: t.what, why: t.why_now,
-            chips: (t.cos_kr || []).map((x) => ({ label: x, hot: true })), chipLabel: '국내',
-            cos: t.cos_global || [], cosLabel: '해외', src: t,
-            extra: D.ok(t.n12) ? [{ k: '임상 개시', v: '최근 12개월 ' + D.num(t.n12) + '건' + (D.ok(t.prev12) ? ', 그 전 12개월 ' + D.num(t.prev12) + '건' + (D.ok(gr) && t.n12 + t.prev12 >= 10 ? '(' + D.pct(gr, 0) + ')' : '') : '') }] : [],
-          });
-        });
-      };
-      D.seg(pX._ctl, [{ key: 'all', label: '전체' }].concat(cats.map((c) => ({ key: c, label: c }))), cat, (k) => { cat = k; drawX(); });
-      drawX();
-    }
-
-    /* ⑦ 주가 */
+    /* ---------- 주가 ---------- */
     const bk = d.baskets || [];
-    D.step(g, '⑦', '주가', '국내 종목 묶음과 해외 대형 제약·CDMO');
+    step('주가', '국내 종목 묶음과 해외 대형 제약·CDMO');
     const idxKeys = [['xbi', 'XBI', C.accent, null], ['ibb', 'IBB', C.ink, null], ['kodex_health', 'KODEX 헬스케어', C.ink3, null]].filter((k) => has(k[0]));
     const pI = D.panel(g, { span: 'c5', title: '바이오 지수', sub: '첫 날 = 100', src: D.uniq(idxKeys.map((k) => S[k[0]].src)).join('·') });
     if (idxKeys.length) {
@@ -261,11 +238,52 @@
       ].concat(D.hasVal() ? D.vaggCols() : [{ k: 'm1', label: '1달', t: 'bar' }, { k: 'ytd', label: '연초 이후', t: 'bar', d: 0 }]),
       bk.map((b) => Object.assign({ grp: b.grp, n: (b.rows || []).length }, b.avg || {}, D.hasVal() ? D.vagg(b.rows) : {})));
     } else D.empty(pA);
-    const rowsQ = [];
-    bk.forEach((b) => { if ((b.rows || []).length) { rowsQ.push({ _grp: b.grp }); b.rows.forEach((r) => rowsQ.push(r)); } });
+    /* 종목은 묶음 하나씩 골라 본다 */
     const pQ = D.panel(g, { span: 'c12', title: '묶음별 종목', sub: '종가는 현지 통화, 멀티플은 배', src: D.hasVal() ? [].concat(D.valInfo().src || []).join('·') : 'Yahoo Finance' });
-    if (rowsQ.length) D.table(pQ, D.scols(), rowsQ, { rowTip: D.valTip });
-    else D.empty(pQ);
+    const bks = bk.filter((b) => (b.rows || []).length);
+    if (bks.length) {
+      const ALL = '전체';
+      let pickG = bks[0].grp;
+      const qbody = el('div');
+      const drawQ = () => {
+        D.clear(qbody);
+        const rows = [];
+        bks.filter((b) => pickG === ALL || b.grp === pickG).forEach((b) => { if (pickG === ALL) rows.push({ _grp: b.grp }); b.rows.forEach((r) => rows.push(r)); });
+        D.table(qbody, D.scols(), rows, { rowTip: D.valTip });
+      };
+      const segQ = D.seg(pQ, bks.map((b) => ({ key: b.grp, label: b.grp + ' ' + b.rows.length })).concat([{ key: ALL, label: ALL + ' ' + bks.reduce((a, b) => a + b.rows.length, 0) }]), pickG, (k) => { pickG = k; drawQ(); });
+      segQ.classList.add('wrap');
+      segQ.style.marginBottom = '6px';
+      pQ.appendChild(qbody);
+      drawQ();
+    } else D.empty(pQ);
+
+    /* ---------- 주목 기술·균주: 길어서 맨 끝에 둔다 ---------- */
+    const tech = d.tech || [];
+    if (tech.length) {
+      step('주목 기술·균주', '전후 변화와 핵심 원리, 최근 계기(촉매)');
+      const cats = D.uniq(tech.map((t) => t.cat));
+      /* 구분 하나씩 본다(처음은 건수가 가장 많은 구분). 전체는 단추로 */
+      const catN = (c) => tech.filter((t) => t.cat === c).length;
+      let cat = cats.slice().sort((a, b) => catN(b) - catN(a))[0] || 'all';
+      const pX = D.panel(g, { span: 'c12', title: '기술별 전후 변화와 핵심 원리', sub: tech.length + '건', src: D.uniq(tech.map((t) => t.src)).slice(0, 6).join('·') });
+      const xbody = el('div', 'td-figs');
+      pX.appendChild(xbody);
+      const drawX = () => {
+        D.clear(xbody);
+        tech.filter((t) => cat === 'all' || t.cat === cat).forEach((t) => {
+          const gr = gro(t.n12, t.prev12);
+          D.figcard(xbody, {
+            id: t.id, title: t.name, tag: t.cat, what: t.what, why: t.why_now,
+            chips: (t.cos_kr || []).map((x) => ({ label: x, hot: true })), chipLabel: '국내',
+            cos: t.cos_global || [], cosLabel: '해외', src: t,
+            extra: D.ok(t.n12) ? [{ k: '임상 개시', v: '최근 12개월 ' + D.num(t.n12) + '건' + (D.ok(t.prev12) ? ', 그 전 12개월 ' + D.num(t.prev12) + '건' + (D.ok(gr) && t.n12 + t.prev12 >= 10 ? '(' + D.pct(gr, 0) + ')' : '') : '') }] : [],
+          });
+        });
+      };
+      D.seg(pX._ctl, cats.map((c) => ({ key: c, label: c + ' ' + tech.filter((t) => t.cat === c).length })).concat([{ key: 'all', label: '전체 ' + tech.length }]), cat, (k) => { cat = k; drawX(); });
+      drawX();
+    }
 
     return [
       '임상 수: ClinicalTrials.gov 등록 중재 임상, 개시일 기준 / 모달리티·질환 분류: 검색식 기준, 칸 간 중복 집계 가능',

@@ -82,6 +82,7 @@
     opts.forEach((o) => {
       const b = el('button', null, o.label);
       b.type = 'button';
+      b.dataset.k = o.key;
       b.setAttribute('aria-pressed', String(o.key === cur));
       b.addEventListener('click', () => {
         g.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', 'false'));
@@ -92,6 +93,93 @@
     });
     parent.appendChild(g);
     return g;
+  };
+  /* 선택 단추 묶음의 눌림 표시만 바꾼다. key가 null이면 아무것도 눌리지 않은 상태 */
+  D.segSet = (seg, key) => seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(key !== null && b.dataset.k === String(key))));
+
+  /* 접기 단추 + 본문. 닫힌 동안은 그리지 않고 처음 열 때 한 번 그린다.
+     o: { label, close, draw(본문), body(이미 있는 노드), open, onToggle(열림) } → { set(열림), isOpen(), button, body } */
+  D.fold = (parent, o) => {
+    const b = el('button', 'td-more');
+    b.type = 'button';
+    const body = o.body || el('div', 'td-fold');
+    let open = false, drawn = false, ready = false;
+    const set = (v) => {
+      const was = open;
+      open = !!v;
+      b.setAttribute('aria-expanded', String(open));
+      b.textContent = open ? o.close || '접기' : o.label;
+      body.hidden = !open;
+      if (open && !drawn) { drawn = true; if (o.draw) o.draw(body); }
+      if (open) D.redrawAll();
+      if (ready && was !== open && o.onToggle) o.onToggle(open);
+    };
+    b.addEventListener('click', () => set(!open));
+    parent.appendChild(b);
+    if (!o.body) parent.appendChild(body);
+    set(o.open);
+    ready = true;
+    return { set, isOpen: () => open, button: b, body };
+  };
+
+  /* 지표 보드: 성격별 카드에 대표 줄만 두고 나머지는 단추로 연다.
+     groups: [{ title, note, go, head: ['값', '1일', …], sparkLabel, rows: [{ name, tag, val, d: [{ v, text }], spark, sparkSign, rep, tip }], after(카드) → 접기 묶음 }]
+     rep 표시가 하나도 없으면 앞 3줄이 대표. opt.onToggle = 카드의 접기 단추가 바뀔 때 부른다.
+     돌려주는 값: { node, folds, setAll(열림) }. D.foldState(folds) = 'all'(다 열림)·'rep'(다 닫힘)·null(섞임) */
+  D.foldState = (folds) => (folds.length && folds.every((f) => f.isOpen()) ? 'all' : folds.every((f) => !f.isOpen()) ? 'rep' : null);
+  D.board = (parent, groups, opt) => {
+    opt = opt || {};
+    const g = el('div', 'td-board');
+    const folds = [];
+    groups.forEach((G) => {
+      const rows = (G.rows || []).filter(Boolean);
+      if (!rows.length && !G.after) return;
+      const c = el('section', 'td-bc');
+      const h = el('h4');
+      if (G.go) { const b = el('button', null, G.title); b.type = 'button'; b.addEventListener('click', G.go); h.appendChild(b); }
+      else h.appendChild(el('span', null, G.title));
+      if (G.note) h.appendChild(el('small', null, G.note));
+      c.appendChild(h);
+      if (rows.length) {
+        const head = G.head || ['값'];
+        const nD = head.length - 1;
+        const anyRep = rows.some((r) => r.rep);
+        const tb = el('table', 'td-bt');
+        const thead = el('thead'), trh = el('tr');
+        trh.appendChild(el('th', 'l', ''));
+        head.forEach((x, i) => trh.appendChild(el('th', i >= 3 ? 'x3' : null, x)));
+        trh.appendChild(el('th', 'sp', G.sparkLabel || ''));
+        thead.appendChild(trh); tb.appendChild(thead);
+        const main = el('tbody'), rest = el('tbody');
+        rows.forEach((r, i) => {
+          const tr = el('tr');
+          const n = el('td', 'l');
+          n.appendChild(el('span', 'nm', r.name));
+          if (r.tag) n.appendChild(el('span', 'tg', r.tag));
+          tr.appendChild(n);
+          tr.appendChild(el('td', 'v', r.val));
+          for (let j = 0; j < nD; j++) {
+            const x = (r.d || [])[j] || {};
+            tr.appendChild(el('td', D.cls(x.v) + (j >= 2 ? ' x3' : ''), x.text !== undefined ? x.text : D.pct(x.v, 1)));
+          }
+          const s = el('td', 'sp');
+          if (Array.isArray(r.spark) && r.spark.filter(ok).length > 1) D.spark(s, r.spark, { sign: r.sparkSign !== false, w: 56, h: 16 });
+          tr.appendChild(s);
+          if (r.tip) D.hover(tr, () => r.tip);
+          ((anyRep ? r.rep : i < 3) ? main : rest).appendChild(tr);
+        });
+        tb.appendChild(main);
+        c.appendChild(tb);
+        if (rest.children.length) {
+          tb.appendChild(rest);
+          folds.push(D.fold(c, { label: '나머지 ' + rest.children.length + '개 열기', close: '대표만 보기', body: rest, onToggle: opt.onToggle }));
+        }
+      }
+      if (G.after) folds.push.apply(folds, [].concat(G.after(c) || []));
+      g.appendChild(c);
+    });
+    parent.appendChild(g);
+    return { node: g, folds, setAll: (v) => folds.forEach((f) => f.set(v)) };
   };
 
   /* ---------- 툴팁 ---------- */
@@ -313,7 +401,8 @@
 
   /* ---------- 표(표 안 막대 포함) ----------
      cols: [{k,label,t:'text|name|num|pct|bar|mbar|pos|spark|chip|html',d,align,max,fmt,get,sort:false}]
-     rows: [{...}] / 묶음 행은 {_grp:'이름'} */
+     rows: [{...}] / 묶음 행은 {_grp:'이름'}
+     o.fold: 묶음 없는 표에서 앞 n줄만 보이고 나머지는 단추로 연다 */
   D.table = (parent, cols, rows, o) => {
     o = o || {};
     const wrap = el('div', 'td-tw');
@@ -321,6 +410,8 @@
     wrap.appendChild(tb);
     parent.appendChild(wrap);
     let sortK = o.sortK || null, sortDir = o.sortDir || -1;
+    const foldN = o.fold && !rows.some((r) => r._grp) ? o.fold : 0;
+    let openAll = false;
     const val = (c, r) => (c.get ? c.get(r) : r[c.k]);
     const render = () => {
       D.clear(tb);
@@ -347,7 +438,7 @@
       }
       const maxAbs = {};
       cols.forEach((c) => { if (c.t === 'bar' || c.t === 'mbar') maxAbs[c.k] = c.max || d3.max(rows.filter((r) => !r._grp), (r) => Math.abs(val(c, r) || 0)) || 1; });
-      list.forEach((r) => {
+      (foldN && !openAll ? list.slice(0, foldN) : list).forEach((r) => {
         const tr = el('tr', r._grp ? 'grp' : null);
         if (r._grp) { const td = el('td', null, r._grp); td.colSpan = cols.length; tr.appendChild(td); body.appendChild(tr); return; }
         cols.forEach((c) => {
@@ -383,6 +474,15 @@
         if (o.rowTip) D.hover(tr, () => o.rowTip(r));
         body.appendChild(tr);
       });
+      if (foldN && list.length > foldN) {
+        const tr = el('tr', 'more'), td = el('td');
+        td.colSpan = cols.length;
+        const b = el('button', 'td-more', openAll ? '접기' : '나머지 ' + (list.length - foldN) + '개 열기');
+        b.type = 'button';
+        b.setAttribute('aria-expanded', String(openAll));
+        b.addEventListener('click', () => { openAll = !openAll; render(); const nb = tb.querySelector('tr.more button'); if (nb) nb.focus(); });
+        td.appendChild(b); tr.appendChild(td); body.appendChild(tr);
+      }
       tb.appendChild(body);
     };
     render();
@@ -595,7 +695,9 @@
     const N = cfg.cols.length, lw = cfg.labelW === undefined ? 132 : cfg.labelW, minSpan = cfg.minSpan || 2;
     const wrap = el('div', 'td-gw'), g = el('div', 'td-gantt');
     wrap.appendChild(g); parent.appendChild(wrap);
-    g.style.minWidth = lw + N * (cfg.colMin || 84) + 'px';
+    /* 화면이 최소 폭보다 10% 이내로 좁으면 옆으로 밀지 않고 폭에 맞춘다 */
+    const minW = lw + N * (cfg.colMin || 84);
+    g.style.minWidth = 'min(' + minW + 'px, max(100%, ' + Math.round(minW * 0.9) + 'px))';
     g.style.setProperty('--glw', lw + 'px');
     const tpl = 'repeat(' + N + ', minmax(0, 1fr))';
     const line = (cls, lbNode) => {
