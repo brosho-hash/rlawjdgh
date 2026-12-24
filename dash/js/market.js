@@ -43,7 +43,7 @@
       const w = el('div', 'td-fg');
       const hd = el('div', 'hd');
       const k = el('span', 'k', '공포·탐욕 지수');
-      k.appendChild(el('small', null, '(Fear & Greed Index)' + (fg.asof ? ' · ' + D.xl(String(fg.asof).slice(0, 10)) : '')));
+      k.appendChild(el('small', null, '(Fear & Greed Index)'));
       hd.appendChild(k);
       hd.appendChild(el('span', 'n', D.num(fg.score, 0)));
       hd.appendChild(el('span', 'r', fg.rating || ''));
@@ -63,7 +63,7 @@
       if (!hasHist && !parts.length) return null;
       return D.fold(w, {
         onToggle: sync,
-        label: '추이' + (parts.length ? '·세부 지표 ' + parts.length + '개' : '') + ' 열기',
+        label: parts.length ? '세부 지표' : '추이',
         draw: (body) => {
           if (hasHist) {
             D.line(body, {
@@ -86,7 +86,7 @@
       const rows = idx.filter((r) => r.grp === key);
       const rate = rows.length > 0 && rows.every((r) => r.bp);
       return {
-        title, note: rows.length ? rows.length + '개' : '',
+        title,
         head: rate ? ['수준 %', '1일 bp', '1달 bp', '연초 이후 bp'] : ['종가', '1일', '1달', '연초 이후'], sparkLabel: '60일',
         rows: rows.map(irow),
         after: key === '변동성' ? fgBlock : null,
@@ -95,7 +95,7 @@
 
     const fl = d.flows && d.flows.rows && d.flows.rows.length ? d.flows : null;
     const srcB = D.uniq(idx.map((r) => r.src).concat(fg && D.ok(fg.score) ? [fg.src || 'CNN'] : [], fl ? [fl.src] : [])).join('·');
-    const pB = D.panel(g, { span: 'c12', title: '지수 모아보기', sub: '종가, 등락률 %, 금리 변동 bp', src: srcB });
+    const pB = D.panel(g, { span: 'c12', title: '지수 모아보기', src: srcB });
     if (idx.length || (fg && D.ok(fg.score))) {
       const board = D.board(pB, groups, { onToggle: sync });
       board.folds.forEach((f) => folds.push(f));
@@ -108,13 +108,14 @@
         const sum = (k, n) => fr.slice(-n).reduce((a, r) => a + (D.ok(r[k]) ? r[k] : 0), 0);
         const c = el('section', 'td-bc wide');
         const h = el('h4');
-        h.appendChild(el('span', null, '코스피 투자자별 순매수'));
-        h.appendChild(el('small', null, D.xl(fr[fr.length - 1].date) + ' · ' + unit));
+        h.appendChild(el('span', null, '코스피 투자자별 순매수(' + unit + ')'));
+        const last = String(fr[fr.length - 1].date);
+        const stale = last.slice(0, 10) !== String(d.asof || '').slice(0, 10);
         c.appendChild(h);
         const line = el('div', 'td-fl');
         D.uniq([1, Math.min(5, fr.length), fr.length]).forEach((n) => {
           const p = el('span', 'p');
-          p.appendChild(el('i', null, n === 1 ? '당일' : n + '거래일 누적'));
+          p.appendChild(el('i', null, n === 1 ? (stale ? D.xl(last) : '당일') : n + '거래일 누적'));
           who.forEach(([k, name]) => {
             const v = sum(k, n);
             const s = el('span', null, name);
@@ -126,7 +127,7 @@
         c.appendChild(line);
         folds.push(D.fold(c, {
           onToggle: sync,
-          label: '일별 추이 열기',
+          label: '일별 추이',
           draw: (body) => {
             const ms = D.mini(body, who.map(([k, name]) => ({ name: name + ' ' + fr.length + '거래일 누적', value: D.sgn(sum(k, fr.length), 0), cls: D.cls(sum(k, fr.length)) })), 190);
             who.forEach(([k, name], i) => D.cols(ms[i], { x: fr.map((r) => r.date), y: fr.map((r) => r[k]), sign: true, h: 128, name, unit, labelLast: false, yFmt: (v) => D.num(v, 0), ml: 44 }));
@@ -145,7 +146,7 @@
       { key: 'us', label: 'S&P 500 상위', n: (d.heat_us || []).length },
     ].filter((u) => u.n > 0);
     let uni = unis.length ? unis[0].key : null, per = 'd1';
-    const hp = D.panel(g, { span: 'c8', title: '히트맵', sub: '칸 크기 = 시가총액, 색 = 등락률', src: '네이버 금융·Yahoo Finance' });
+    const hp = D.panel(g, { span: 'c8', title: '히트맵', src: '네이버 금융·Yahoo Finance' });
     const hbody = el('div');
     hp.appendChild(hbody);
     const drawHeat = () => {
@@ -168,7 +169,7 @@
     /* 묶음별 멀티플·예상이익 */
     const hv = D.hasVal();
     const vsrc = hv ? [].concat(D.valInfo().src || []).join('·') : '네이버 금융·Yahoo Finance';
-    const p7 = D.panel(g, { span: 'c4', title: hv ? '관심 묶음별 멀티플' : '관심 묶음별 수익률', sub: hv ? '구성 종목 중앙값, 1일은 단순평균 %' : '단순평균 %', src: vsrc });
+    const p7 = D.panel(g, { span: 'c4', title: hv ? '관심 묶음별 멀티플' : '관심 묶음별 수익률', src: vsrc });
     if ((d.groups || []).length) {
       const xb = (v) => (D.ok(v) ? D.num(v, 1) + '배' : '–');
       D.table(p7, hv ? [
@@ -189,7 +190,7 @@
     /* ---------- 관심 종목 ---------- */
     const stars = watch.filter((r) => r.star);
     let wmode = stars.length ? 'star' : 'all';
-    const p8 = D.panel(g, { span: 'c12', title: '관심 종목', sub: (hv ? '종가 원, 멀티플 배, 예상이익 = 영업이익 컨센서스' : '종가 원, 등락률 %') + ' · ★ = 직접 표시 종목', src: vsrc });
+    const p8 = D.panel(g, { span: 'c12', title: '관심 종목', src: vsrc });
     const wbody = el('div');
     p8.appendChild(wbody);
     const wcols = D.scols({ after: [{ k: 'grp', label: '묶음', t: 'chip' }, { k: 'cap', label: '시총', t: 'num', fmt: (v) => D.capKr(v) }, { k: 'vol', label: '거래량', t: 'num', fmt: volFmt }] });
@@ -222,9 +223,10 @@
     cands.forEach((r) => (cById[r.code] = r));
     const pk = ((picks && picks.items) || []).map((p) => (cById[p.code] ? Object.assign({}, cById[p.code], { why: p.why, link: p.link, kind: p.kind || cById[p.code].kind }) : null)).filter(Boolean);
     let rmode = pk.length ? 'pick' : 'all';
+    const pickDate = String((picks && picks.asof) || '').slice(0, 10);
     const p9 = D.panel(g, {
-      span: 'c12', title: 'Claude 추천', sub: [picks && picks.asof ? picks.asof + ' 선정' : null, '★ 묶음과의 상관 순'].filter(Boolean).join(' · '),
-      note: picks && picks.basis ? picks.basis : null, src: vsrc,
+      span: 'c12', title: 'Claude 추천', asof: pickDate && pickDate !== String(d.asof || '').slice(0, 10) ? D.xl(pickDate) + ' 선정' : null,
+      src: vsrc,
     });
     const rbody = el('div');
     p9.appendChild(rbody);
@@ -247,10 +249,21 @@
       drawRec();
     } else D.empty(rbody);
 
+    const basis = String((picks && picks.basis) || '').replace(/^선정 기준:\s*/, '').replace(/\.\s*[^.]*매일 재계산\.?\s*$/, '');
     return [
-      '원천: 시세 Yahoo Finance·네이버 금융 종가 / 금리 FRED·한국은행·Yahoo Finance / 공포·탐욕 지수 CNN. 일 1회 수집',
-      '52주 위치: 52주 저가 0 ~ 고가 100 / 거래량 배율: 최근 거래량 ÷ 평소 거래량 / 금리 변동 단위 bp',
-      '★ 상관: ★ 종목 동일가중 묶음 대비 120거래일 일간 수익률 상관계수 / 전체 상관: 관심 종목 전체 묶음 기준',
-    ];
+      ['시세', 'Yahoo Finance·네이버 금융 종가'],
+      ['금리', 'FRED·한국은행·Yahoo Finance, 변동 단위 bp'],
+      ['공포·탐욕 지수', 'CNN'],
+      ['수집 주기', '일 1회'],
+      ['52주 위치', '52주 저가 0 ~ 고가 100'],
+      ['거래량 배율', '최근 거래량 ÷ 평소 거래량'],
+      ['히트맵', '칸 크기 = 시가총액, 색 = 등락률'],
+      hv ? ['관심 묶음별 멀티플', '1일 등락률은 구성 종목 단순평균'] : ['관심 묶음별 수익률', '구성 종목 등락률 단순평균'],
+      ['★ 종목', '직접 표시 종목'],
+      ['관심 종목 종가', '원'],
+      basis ? ['Claude 추천', basis] : null,
+      ['★ 상관', '★ 종목 동일가중 묶음 대비 120거래일 일간 수익률 상관계수'],
+      ['전체 상관', '관심 종목 전체 묶음 기준'],
+    ].filter(Boolean);
   };
 })();

@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const D = (window.D = {});
-  const C = (D.C = { ink: '#111111', ink2: '#555555', ink3: '#8C8C8C', line: '#D9D9D9', hair: '#ECECEC', bar: '#BDBDBD', accent: '#E2231A', up: '#E2231A', down: '#1E5BD8' });
+  const C = (D.C = { ink: '#111111', ink2: '#474747', ink3: '#737373', line: '#D9D9D9', hair: '#ECECEC', bar: '#BDBDBD', accent: '#E2231A', up: '#E2231A', down: '#1E5BD8' });
 
   /* ---------- 포맷 ---------- */
   const ok = (v) => v !== null && v !== undefined && v !== '' && !Number.isNaN(Number(v));
@@ -47,30 +47,36 @@
   });
   D.clear = (n) => { while (n.firstChild) n.removeChild(n.firstChild); return n; };
 
-  /* 판(제목 띠 + 본문 + 자료 줄). 본문 노드를 돌려준다. */
+  /* 판(제목 + 단위 + 본문 + 자료 줄). 본문 노드를 돌려준다.
+     o: { span, id, title, unit(괄호 없이), stat: { label, v, text, d }, src, asof(화면 기준일과 다를 때만, 자료 줄 끝 괄호) } */
   D.panel = (parent, o) => {
     const p = el('section', 'td-panel ' + (o.span || 'c6'));
     if (o.id) p.id = o.id;
     const h = el('div', 'td-ph');
     h.appendChild(el('h3', null, o.title));
-    if (o.sub) h.appendChild(el('span', 'sub', o.sub));
+    if (o.stat) {
+      const x = o.stat, s = el('span', 'stat');
+      s.appendChild(el('span', 'k', x.label));
+      s.appendChild(el('b', D.cls(x.v), x.text !== undefined && x.text !== null ? x.text : D.pct(x.v, x.d === undefined ? 1 : x.d)));
+      h.appendChild(s);
+    }
     const ctl = el('span', 'ctl');
     h.appendChild(ctl);
     p.appendChild(h);
+    if (o.unit) p.appendChild(el('div', 'td-unit', '(' + o.unit + ')'));
     const b = el('div', 'td-pb');
     p.appendChild(b);
-    if (o.note) p.appendChild(el('div', 'td-note', o.note));
-    if (o.src) p.appendChild(el('div', 'td-src', '자료: ' + o.src));
+    const tail = [o.src ? '자료: ' + o.src : '', o.asof ? '(' + o.asof + ')' : ''].filter(Boolean).join(' ');
+    if (tail) p.appendChild(el('div', 'td-src', tail));
     parent.appendChild(p);
     b._ctl = ctl;
     b._panel = p;
     return b;
   };
-  D.step = (parent, n, title, desc) => {
+  D.step = (parent, n, title) => {
     const s = el('div', 'td-step');
     if (n) s.appendChild(el('span', 'n', n));
     s.appendChild(el('h2', null, title));
-    if (desc) s.appendChild(el('p', null, desc));
     parent.appendChild(s);
     return s;
   };
@@ -123,7 +129,7 @@
   };
 
   /* 지표 보드: 성격별 카드에 대표 줄만 두고 나머지는 단추로 연다.
-     groups: [{ title, note, go, head: ['값', '1일', …], sparkLabel, rows: [{ name, tag, val, d: [{ v, text }], spark, sparkSign, rep, tip }], after(카드) → 접기 묶음 }]
+     groups: [{ title, unit(괄호 없이), go, head: ['값', '1일', …], sparkLabel, rows: [{ name, tag, val, d: [{ v, text }], spark, sparkSign, rep, tip }], after(카드) → 접기 묶음 }]
      rep 표시가 하나도 없으면 앞 3줄이 대표. opt.onToggle = 카드의 접기 단추가 바뀔 때 부른다.
      돌려주는 값: { node, folds, setAll(열림) }. D.foldState(folds) = 'all'(다 열림)·'rep'(다 닫힘)·null(섞임) */
   D.foldState = (folds) => (folds.length && folds.every((f) => f.isOpen()) ? 'all' : folds.every((f) => !f.isOpen()) ? 'rep' : null);
@@ -138,7 +144,6 @@
       const h = el('h4');
       if (G.go) { const b = el('button', null, G.title); b.type = 'button'; b.addEventListener('click', G.go); h.appendChild(b); }
       else h.appendChild(el('span', null, G.title));
-      if (G.note) h.appendChild(el('small', null, G.note));
       c.appendChild(h);
       if (rows.length) {
         const head = G.head || ['값'];
@@ -146,7 +151,8 @@
         const anyRep = rows.some((r) => r.rep);
         const tb = el('table', 'td-bt');
         const thead = el('thead'), trh = el('tr');
-        trh.appendChild(el('th', 'l', ''));
+        /* 묶음 공통 단위는 표 왼쪽 위 머리 칸에 둔다 */
+        trh.appendChild(el('th', 'l', G.unit ? '(' + G.unit + ')' : ''));
         head.forEach((x, i) => trh.appendChild(el('th', i >= 3 ? 'x3' : null, x)));
         trh.appendChild(el('th', 'sp', G.sparkLabel || ''));
         thead.appendChild(trh); tb.appendChild(thead);
@@ -172,7 +178,7 @@
         c.appendChild(tb);
         if (rest.children.length) {
           tb.appendChild(rest);
-          folds.push(D.fold(c, { label: '나머지 ' + rest.children.length + '개 열기', close: '대표만 보기', body: rest, onToggle: opt.onToggle }));
+          folds.push(D.fold(c, { label: '더보기 ' + rest.children.length, close: '접기', body: rest, onToggle: opt.onToggle }));
         }
       }
       if (G.after) folds.push.apply(folds, [].concat(G.after(c) || []));
@@ -316,7 +322,7 @@
       const ends = [];
       series.forEach((s) => {
         const col = s.color || C.ink;
-        svg.append('path').attr('d', ln(s.pts)).attr('fill', 'none').attr('stroke', col).attr('stroke-width', s.width || 2).attr('stroke-linejoin', 'round').attr('stroke-linecap', 'round').attr('stroke-dasharray', s.dash || null);
+        svg.append('path').attr('d', ln(s.pts)).attr('fill', 'none').attr('stroke', col).attr('stroke-width', s.width || 1.7).attr('stroke-linejoin', 'round').attr('stroke-linecap', 'round').attr('stroke-dasharray', s.dash || null);
         const e = s.pts[s.pts.length - 1];
         svg.append('circle').attr('cx', x(e.x)).attr('cy', y(e.y)).attr('r', 3.5).attr('fill', col).attr('stroke', '#fff').attr('stroke-width', 2);
         ends.push({ y: y(e.y), v: e.y, s });
@@ -324,7 +330,7 @@
       if (endLab) {
         ends.sort((a, b) => a.y - b.y);
         for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 12) ends[i].y = ends[i - 1].y + 12;
-        ends.forEach((e) => svg.append('text').attr('class', 'lab').attr('x', W - m.r + 7).attr('y', e.y + 3.5).text(yFmt(e.v)));
+        ends.forEach((e) => svg.append('text').attr('class', 'lab').attr('x', W - m.r + 7).attr('y', e.y + 3.5).style('fill', e.s.color || C.ink).text(yFmt(e.v)));
       }
       /* 그래프 안 설명: 고점·저점(첫 계열), 세로 주석 */
       if (cfg.marks && series[0].pts.length > 3) {
@@ -477,7 +483,7 @@
       if (foldN && list.length > foldN) {
         const tr = el('tr', 'more'), td = el('td');
         td.colSpan = cols.length;
-        const b = el('button', 'td-more', openAll ? '접기' : '나머지 ' + (list.length - foldN) + '개 열기');
+        const b = el('button', 'td-more', openAll ? '접기' : '더보기 ' + (list.length - foldN));
         b.type = 'button';
         b.setAttribute('aria-expanded', String(openAll));
         b.addEventListener('click', () => { openAll = !openAll; render(); const nb = tb.querySelector('tr.more button'); if (nb) nb.focus(); });
@@ -689,7 +695,7 @@
   D.capKr = (v) => (!ok(v) ? '–' : v >= 10000 ? D.num(v / 10000, 1) + '조' : D.num(v, 0) + '억');
 
   /* ---------- 가로 타임라인 ----------
-     cfg: { cols:[{label, top}], now(열 좌표), rows:[{label, sub, bars:[{r0,r1,title,text,tag,tone:'hot|plan',href,tip,span}], note} | {_grp}], labelW, colMin, minSpan, corner }
+     cfg: { cols:[{label, top}], now(열 좌표), rows:[{label, sub, subTip, bars:[{r0,r1,title,text,tag,tone:'hot|plan',href,tip,span}], note} | {_grp}], labelW, colMin, minSpan, corner }
      r0·r1 = 열 좌표(0 = 첫 열의 왼쪽 끝). 한 시점이면 r1 생략. 설명 글자는 막대 안에 넣는다. */
   D.gantt = (parent, cfg) => {
     const N = cfg.cols.length, lw = cfg.labelW === undefined ? 132 : cfg.labelW, minSpan = cfg.minSpan || 2;
@@ -726,7 +732,7 @@
       if (r._grp) { g.appendChild(el('div', 'gp', r._grp)); return; }
       const lb = el('div', 'lb');
       if (r.onClick) { const bt = el('button', 'lk', r.label); bt.type = 'button'; bt.addEventListener('click', r.onClick); lb.appendChild(bt); } else lb.appendChild(el('b', null, r.label));
-      if (r.sub) lb.appendChild(el('span', null, r.sub));
+      if (r.sub) { const s = el('span', null, r.sub); if (r.subTip) s.title = r.subTip; lb.appendChild(s); }
       const inner = line('rw', lb);
       (r.bars || []).slice().sort((a, b) => a.r0 - b.r0).forEach((b) => {
         const r0 = Math.max(0, Math.min(N, b.r0)), r1 = Math.max(r0, Math.min(N, b.r1 === undefined ? b.r0 : b.r1));
@@ -913,8 +919,30 @@
     { k: 'pbr', label: 'PBR', t: 'num', fmt: xb },
     { k: 'g', label: '이익 증가율', t: 'bar', max: 100, fmt: gfmt },
   ];
+  /* 지표 정의에 넣는 [용어, 정의] 묶음. 멀티플 자료가 없으면 빈 배열 */
   D.valNote = () => {
-    if (!D.hasVal()) return null;
-    return '멀티플·예상이익: 컨센서스' + (VAL.asof ? '(' + VAL.asof + ' 종가)' : '') + ' / 올해E = 발표 전 회계연도, 내년E = 그다음 회계연도 / 예상이익: 국내 영업이익(없으면 순이익 = 순), 해외 주당순이익(EPS) / 이익 증가율: 내년E ÷ 올해E / 묶음 값: 구성 종목 중앙값' + (VAL.src ? ' / 자료: ' + [].concat(VAL.src).join('·') : '');
+    if (!D.hasVal()) return [];
+    const out = [
+      ['멀티플·예상이익', '컨센서스' + (VAL.asof ? '(' + VAL.asof + ' 종가)' : '')],
+      ['올해E', '발표 전 회계연도'],
+      ['내년E', '그다음 회계연도'],
+      ['예상이익', '국내 영업이익(없으면 순이익 = 순), 해외 주당순이익(EPS)'],
+      ['이익 증가율', '내년E ÷ 올해E'],
+      ['묶음 값', '구성 종목 중앙값'],
+    ];
+    if (VAL.src) out.push(['자료', [].concat(VAL.src).join('·')]);
+    return out;
+  };
+
+  /* 쪽 맨 아래 '지표 정의' 접힘. pairs: [[용어, 정의], …] */
+  D.defs = (parent, pairs) => {
+    if (!pairs || !pairs.length) return null;
+    const box = el('details', 'td-defs');
+    box.appendChild(el('summary', null, '지표 정의'));
+    const dl = el('dl');
+    pairs.forEach(([k, v]) => { dl.appendChild(el('dt', null, k)); dl.appendChild(el('dd', null, v)); });
+    box.appendChild(dl);
+    parent.appendChild(box);
+    return box;
   };
 })();

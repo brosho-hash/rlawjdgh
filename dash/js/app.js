@@ -20,17 +20,18 @@
     const st = state[key] || {};
     const stamp = D.clear($('stamp'));
     const foot = D.clear($('foot'));
+    stamp.removeAttribute('title');
     if (!st.data) return;
     const d = st.data;
-    stamp.appendChild(document.createTextNode('자료 기준 '));
     stamp.appendChild(D.el('b', null, d.asof || '–'));
-    if (d.generated) stamp.appendChild(document.createTextNode(' · 수집 ' + String(d.generated).slice(5, 16).replace('T', ' ')));
-    (st.notes || []).forEach((n) => foot.appendChild(D.el('div', null, n)));
-    const vn = D.valNote();
-    if (vn) foot.appendChild(D.el('div', null, vn));
-    if (d.intraday_dropped) foot.appendChild(D.el('div', null, '장중 수집: ' + d.intraday_dropped + '개 종목·지수는 직전 거래일 종가 기준'));
+    stamp.appendChild(document.createTextNode(' 기준'));
+    if (d.generated) stamp.title = '수집 ' + String(d.generated).slice(5, 16).replace('T', ' ');
     const miss = D.uniq((d.errors || []).map((e) => e.name));
-    if (miss.length) foot.appendChild(D.el('div', null, '이번 수집 누락: ' + miss.join(', ')));
+    if (miss.length) foot.appendChild(D.el('div', 'td-miss', '이번 수집 누락: ' + miss.join(', ')));
+    /* 아직 [용어, 정의]로 바꾸지 않은 탭의 글 한 줄은 '참고'로 받는다 */
+    const defs = (st.notes || []).map((n) => (typeof n === 'string' ? ['참고', n] : n)).concat(D.valNote());
+    if (d.intraday_dropped) defs.push(['장중 수집', d.intraday_dropped + '개 종목·지수는 직전 거래일 종가']);
+    D.defs(foot, defs);
   }
 
   async function show(key) {
